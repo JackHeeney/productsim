@@ -1,15 +1,7 @@
 'use client'
 
+import { expansionTeasers, getPack, industries } from '@productsim/content'
 import {
-  expansionTeasers,
-  getPack,
-  industries,
-  type ContentPack,
-  type QuestDef,
-  type QuestStepDef,
-} from '@productsim/content'
-import {
-  addInventoryItem,
   advanceClock,
   applyDecision,
   applyEffects,
@@ -19,13 +11,9 @@ import {
   completeQuestStep,
   createInitialState,
   DAY_START_MINUTES,
-  deliverDueInbox,
-  emptyInventory,
   eodSummary,
   endDay,
-  INVENTORY_CAPACITY,
   isDayComplete,
-  isStepAvailable,
   markEmailRead,
   markEmailReplied,
   markResearchRead,
@@ -42,419 +30,31 @@ import {
   tickClock,
   unreadCount,
   useInventorySlot,
-  type IndustryId,
-  type MicroReward,
   type RunState,
 } from '@productsim/sim'
 import { create } from 'zustand'
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
-
-type Step =
-  | 'landing'
-  | 'setup'
-  | 'industry'
-  | 'email'
-  | 'arrival'
-  | 'interview_pl'
-  | 'interview_cpo'
-  | 'offer'
-  | 'morning'
-  | 'work'
-  | 'eod'
-  | 'debrief'
-
-export type DeskTab = 'tasks' | 'email' | 'slack' | 'research'
-
-export type ActiveInteraction = {
-  mode: 'decision' | 'flavour'
-  label: string
-  decisionId?: string
-  sceneId?: string
-  body?: string
-  /** Quest step completed when this decision resolves (talk_npc / desk_decision). */
-  questStepId?: string
-  questId?: string
-} | null
-
-type SpotInteract = {
-  id: string
-  label: string
-  sceneId?: string
-  decisionId?: string
-  npcId?: string
-  kind?: string
-  ambientLines?: string[]
-}
-
-type GameStore = {
-  step: Step
-  state: RunState
-  pack: ContentPack | null
-  selectedOptionId: string | null
-  activeInteraction: ActiveInteraction
-  floorName: string
-  deskOpen: boolean
-  deskTab: DeskTab
-  activeToast: MicroReward | null
-  eodLines: string[]
-  startFresh: () => void
-  resetSave: () => void
-  submitSetup: (name: string) => void
-  chooseIndustry: (id: IndustryId) => void
-  continueFromEmail: () => void
-  continueFromArrival: () => void
-  selectOption: (id: string) => void
-  confirmDecision: (decisionId: string, optionId?: string) => void
-  continueAfterOffer: () => void
-  continueMorning: () => void
-  finishWorkDay: () => void
-  continueFromEod: () => void
-  openDesk: (tab?: DeskTab, opts?: { remote?: boolean }) => void
-  closeDesk: () => void
-  setDeskTab: (tab: DeskTab) => void
-  useInventory: (slotIndex: number) => void
-  openInteraction: (interaction: {
-    decisionId: string
-    sceneId?: string
-    label: string
-    questStepId?: string
-    questId?: string
-  }) => void
-  openFlavour: (interaction: {
-    label: string
-    sceneId?: string
-    body?: string
-  }) => void
-  interactSpot: (spot: SpotInteract) => void
-  closeInteraction: () => void
-  setFloorName: (name: string) => void
-  tick: (realSeconds: number) => void
-  completeDeskStep: (questId: string, stepId: string, replyOptionId?: string) => void
-  consumeToast: () => void
-  syncPause: () => void
-}
-
-export const SAVE_KEY = 'productsim.save.v6'
-
-const LEGACY_SAVE_KEYS = [
-  'productsim.save.v1',
-  'productsim.save.v2',
-  'productsim.save.v3',
-  'productsim.save.v4',
-  'productsim.save.v5',
-]
-
-/**
- * One-time adoption of a v5 save into the v6 slot. v6 stops persisting the
- * content pack (it is rebuilt deterministically from industryId + seed), so
- * the copied payload simply drops the pack field.
- */
-export function adoptLegacySave() {
-  if (typeof window === 'undefined') return
-  try {
-    if (window.localStorage.getItem(SAVE_KEY)) return
-    const legacy = window.localStorage.getItem('productsim.save.v5')
-    if (!legacy) return
-    const parsed = JSON.parse(legacy) as { state?: Record<string, unknown> }
-    if (parsed?.state && typeof parsed.state === 'object') {
-      delete parsed.state.pack
-      window.localStorage.setItem(SAVE_KEY, JSON.stringify(parsed))
-    }
-  } catch {
-    // Unreadable legacy save — the player starts fresh instead of crashing.
-  }
-}
-
-function migrateInventory(raw: RunState): RunState['inventorySlots'] {
-  const hasValidSlots =
-    Array.isArray(raw.inventorySlots) && raw.inventorySlots.length === INVENTORY_CAPACITY
-  let next: RunState = hasValidSlots ? raw : { ...raw, inventorySlots: emptyInventory() }
-  // Ensure every collected evidence id is present as a document in the bag
-  // (addInventoryItem de-duplicates documents by evidenceId).
-  for (const id of raw.inventoryEvidence ?? []) {
-    next = addInventoryItem(next, {
-      itemId: 'document',
-      qty: 1,
-      evidenceId: id,
-      label: id
-        .replace(/^ev_/, '')
-        .replace(/_/g, ' ')
-        .replace(/\b\w/g, (c) => c.toUpperCase()),
-    })
-  }
-  return next.inventorySlots
-}
-
-const VALID_INDUSTRY_IDS: readonly IndustryId[] = ['IND-B2B', 'IND-CON', 'IND-MKT']
-
-function migrateState(raw: RunState | null | undefined): RunState {
-  const seed = typeof raw?.seed === 'number' && Number.isFinite(raw.seed) ? raw.seed : 42
-  const base = createInitialState(seed)
-  if (!raw) return base
-  const merged: RunState = {
-    ...base,
-    ...raw,
-    version: base.version,
-    industryId: VALID_INDUSTRY_IDS.includes(raw.industryId as IndustryId)
-      ? raw.industryId
-      : null,
-    clockMinutes:
-      typeof raw.clockMinutes === 'number' ? raw.clockMinutes : DAY_START_MINUTES,
-    clockPaused: Boolean(raw.clockPaused),
-    xp: typeof raw.xp === 'number' ? raw.xp : 0,
-    skills: { ...base.skills, ...raw.skills },
-    npcs: { ...base.npcs, ...raw.npcs },
-    hidden: { ...base.hidden, ...raw.hidden },
-    kpis: { ...base.kpis, ...raw.kpis },
-    interviewScores: { ...base.interviewScores, ...raw.interviewScores },
-    completedSteps: raw.completedSteps ?? [],
-    activeQuestIds: raw.activeQuestIds ?? [],
-    completedQuestIds: raw.completedQuestIds ?? [],
-    emails: raw.emails ?? {},
-    slackThreads: raw.slackThreads ?? {},
-    researchDocs: raw.researchDocs ?? {},
-    pendingToasts: raw.pendingToasts ?? [],
-    floorsUnlocked: raw.floorsUnlocked ?? base.floorsUnlocked,
-    careerLevel: raw.careerLevel ?? base.careerLevel,
-    externalOffers: raw.externalOffers ?? [],
-    inventoryEvidence: raw.inventoryEvidence ?? [],
-  }
-  const withSlots = { ...merged, inventorySlots: migrateInventory(merged) }
-  return withSlots.phase === 'work' ? syncDayGear(withSlots) : withSlots
-}
-
-const STEP_VALUES: readonly Step[] = [
-  'landing',
-  'setup',
-  'industry',
-  'email',
-  'arrival',
-  'interview_pl',
-  'interview_cpo',
-  'offer',
-  'morning',
-  'work',
-  'eod',
-  'debrief',
-]
-
-const DESK_TAB_VALUES: readonly DeskTab[] = ['tasks', 'email', 'slack', 'research']
-
-/**
- * Structural check on persisted data before it is merged into the store.
- * Anything malformed is dropped so a corrupt save degrades to a fresh field
- * instead of crashing the game.
- */
-function sanitisePersisted(persisted: unknown): Partial<GameStore> {
-  if (!persisted || typeof persisted !== 'object') return {}
-  const p = persisted as Record<string, unknown>
-  const out: Partial<GameStore> = {}
-  if (typeof p.step === 'string' && (STEP_VALUES as readonly string[]).includes(p.step)) {
-    out.step = p.step as Step
-  }
-  if (p.state && typeof p.state === 'object' && !Array.isArray(p.state)) {
-    out.state = p.state as RunState
-  }
-  if (typeof p.floorName === 'string') out.floorName = p.floorName
-  if (
-    typeof p.deskTab === 'string' &&
-    (DESK_TAB_VALUES as readonly string[]).includes(p.deskTab)
-  ) {
-    out.deskTab = p.deskTab as DeskTab
-  }
-  return out
-}
-
-/**
- * localStorage can throw (private browsing, quota, disabled storage) and can
- * hold corrupt JSON. Failures degrade to an unsaved in-memory session.
- */
-const safeLocalStorage: StateStorage = {
-  getItem: (name) => {
-    try {
-      const raw = window.localStorage.getItem(name)
-      if (raw !== null) JSON.parse(raw)
-      return raw
-    } catch {
-      return null
-    }
-  },
-  setItem: (name, value) => {
-    try {
-      window.localStorage.setItem(name, value)
-    } catch {
-      // Save skipped — the session keeps playing in memory.
-    }
-  },
-  removeItem: (name) => {
-    try {
-      window.localStorage.removeItem(name)
-    } catch {
-      // Nothing to recover.
-    }
-  },
-}
-
-function clearBrowserSaves() {
-  if (typeof window === 'undefined') return
-  for (const key of LEGACY_SAVE_KEYS) {
-    safeLocalStorage.removeItem(key)
-  }
-}
-
-function decisionById(pack: ContentPack, id: string) {
-  const d = pack.decisions.find((x) => x.id === id)
-  if (!d) throw new Error(`Missing decision ${id}`)
-  return d
-}
-
-function appendLog(state: RunState, label: string): RunState {
-  return {
-    ...state,
-    actionLog: [
-      ...state.actionLog,
-      {
-        at: { day: state.dayIndex, block: state.timeBlock },
-        type: 'system',
-        label,
-      },
-    ],
-  }
-}
-
-function withInbox(state: RunState, pack: ContentPack | null): RunState {
-  if (!pack) return state
-  return deliverDueInbox(
-    state,
-    pack.emails ?? [],
-    pack.slackThreads ?? [],
-    pack.researchDocs ?? [],
-  )
-}
-
-function findQuestStep(pack: ContentPack, questId: string, stepId: string) {
-  const quest = pack.quests?.find((q) => q.id === questId)
-  const step = quest?.steps.find((s) => s.id === stepId)
-  return { quest, step }
-}
-
-/** Walk every quest for the first available step matching the predicate. */
-function findAvailableStep(
-  pack: ContentPack,
-  state: RunState,
-  matches: (step: QuestStepDef) => boolean,
-): { quest: QuestDef; step: QuestStepDef } | null {
-  for (const quest of pack.quests ?? []) {
-    for (const step of quest.steps) {
-      if (matches(step) && isStepAvailable(state, quest, step)) {
-        return { quest, step }
-      }
-    }
-  }
-  return null
-}
-
-function findStepForDecision(pack: ContentPack, decisionId: string, state: RunState) {
-  return findAvailableStep(pack, state, (step) => step.decisionId === decisionId)
-}
-
-function findAvailableTalkForSpot(pack: ContentPack, state: RunState, spot: SpotInteract) {
-  return findAvailableStep(
-    pack,
-    state,
-    (step) =>
-      step.kind === 'talk_npc' &&
-      (Boolean(spot.npcId && step.npcId === spot.npcId) ||
-        Boolean(spot.decisionId && step.decisionId === spot.decisionId)),
-  )
-}
-
-function findAvailableVisit(pack: ContentPack, state: RunState, spotId: string) {
-  return findAvailableStep(
-    pack,
-    state,
-    (step) => step.kind === 'visit' && step.refId === spotId,
-  )
-}
-
-/** First quest step the player can act on right now, if any. */
-function nextAvailableStep(state: RunState, pack: ContentPack | null) {
-  return pack ? availableSteps(state, pack.quests ?? [])[0] : undefined
-}
-
-export function nextStepDirection(state: RunState, pack: ContentPack | null): string {
-  const next = nextAvailableStep(state, pack)
-  if (!next) {
-    return 'Queue clear for now — explore the floors, or End day when you are ready.'
-  }
-  if (next.kind === 'talk_npc') {
-    if (next.npcId === 'npc_pl') return 'Next: find Amira on Floor 2 — Product.'
-    if (next.npcId === 'npc_eng') return 'Next: find Priya on Floor 3 — Engineering.'
-    if (next.npcId === 'npc_cpo') return 'Next: find Dylan on Floor 4 — Meetings / boardroom.'
-    if (next.npcId === 'npc_sup') return 'Next: find Jordan (Support) in the Lobby / Plaza.'
-    return `Next: go talk to them — ${next.label}.`
-  }
-  if (next.kind === 'visit') {
-    if (next.refId === 'meeting_product') return 'Next: Product war room on Floor 2.'
-    if (next.refId === 'boardroom') return 'Next: boardroom on Floor 4.'
-    if (next.refId === 'kitchen') return 'Next: kitchen on Floor 3 — Engineering.'
-    if (next.refId === 'door_plaza') return 'Next: outdoor plaza off the Lobby.'
-    if (next.refId === 'desk_player') return 'Next: sit at your desk on Floor 2.'
-    return `Next: go there — ${next.label}.`
-  }
-  if (
-    next.kind === 'research' ||
-    next.kind === 'reply_slack' ||
-    next.kind === 'read_email' ||
-    next.kind === 'send_email' ||
-    next.kind === 'desk_decision'
-  ) {
-    return `Next: your desk — ${next.label}. (Hotkeys 1–4)`
-  }
-  return `Next: ${next.label}.`
-}
-
-function decisionFollowUpBody(
-  label: string,
-  optionLabel: string,
-  state: RunState,
-  pack: ContentPack | null,
-): string {
-  const name = label.split('·')[0]?.trim() || 'They'
-  return `${name} nods. "Alright — ${optionLabel.slice(0, 72)}${optionLabel.length > 72 ? '…".' : '."'} ${nextStepDirection(state, pack)}`
-}
-
-export function receptionDirection(state: RunState, pack: ContentPack | null): string {
-  const next = nextAvailableStep(state, pack)
-  if (!next) {
-    return 'Sam smiles. "Looks like your queue is clear. Explore if you like — plaza, kitchen, your desk — then End day when you are ready."'
-  }
-  if (next.kind === 'talk_npc' && next.npcId === 'npc_pl') {
-    return 'Sam looks up. "Amira is on Floor 2 — Product. Elevator to your right."'
-  }
-  if (next.kind === 'talk_npc' && next.npcId === 'npc_eng') {
-    return 'Sam taps the directory. "Priya on Engineering — Floor 3 — usually wants the honest conversation."'
-  }
-  if (next.kind === 'talk_npc' && next.npcId === 'npc_cpo') {
-    return 'Sam lowers their voice. "Dylan is holding the boardroom on Floor 4."'
-  }
-  if (next.kind === 'talk_npc' && next.npcId === 'npc_sup') {
-    return 'Sam points at the plaza doors. "Jordan from Support is usually out there with a coffee — good for ticket reality checks."'
-  }
-  if (next.kind === 'visit') {
-    return `Sam nods. "${nextStepDirection(state, pack)}"`
-  }
-  if (
-    next.kind === 'research' ||
-    next.kind === 'reply_slack' ||
-    next.kind === 'read_email' ||
-    next.kind === 'desk_decision'
-  ) {
-    return `Sam nods at your laptop. "Desk time — ${next.label}. Hotkeys 1–4 open Tasks, Email, Slack, Research."`
-  }
-  return `Sam nods. "${nextStepDirection(state, pack)}"`
-}
-
+import { createJSONStorage, persist } from 'zustand/middleware'
+import type { GameStore } from './game-types'
+import {
+  appendLog,
+  decisionById,
+  decisionFollowUpBody,
+  findAvailableTalkForSpot,
+  findAvailableVisit,
+  findQuestStep,
+  findStepForDecision,
+  nextStepDirection,
+  receptionDirection,
+  withInbox,
+} from './quest-helpers'
+import {
+  adoptLegacySave,
+  clearBrowserSaves,
+  migrateState,
+  safeLocalStorage,
+  sanitisePersisted,
+  SAVE_KEY,
+} from './save'
 
 adoptLegacySave()
 
@@ -1034,6 +634,10 @@ export const useGameStore = create<GameStore>()(
   ),
 )
 
+// Re-export shims so existing import sites keep working after the split.
+export { adoptLegacySave, SAVE_KEY } from './save'
+export { nextStepDirection, receptionDirection } from './quest-helpers'
+export type { ActiveInteraction, DeskTab, Step } from './game-types'
 export {
   industries,
   expansionTeasers,
