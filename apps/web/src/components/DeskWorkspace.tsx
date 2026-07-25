@@ -184,7 +184,8 @@ export function DeskWorkspace() {
                 <p className="text-[#a0aec0]">Inbox empty for now. Mail arrives through the day.</p>
               )}
               {emails.map((mail) => {
-                const st = state.emails[mail.id]!
+                const st = state.emails[mail.id]
+                if (!st) return null
                 const step = openSteps.find(
                   (s) => s.kind === 'read_email' && s.refId === mail.id,
                 )
@@ -254,7 +255,8 @@ export function DeskWorkspace() {
                 <p className="text-[#a0aec0]">No threads yet. Check back after morning mail.</p>
               )}
               {threads.map((thread) => {
-                const st = state.slackThreads[thread.id]!
+                const st = state.slackThreads[thread.id]
+                if (!st) return null
                 const step = openSteps.find(
                   (s) => s.kind === 'reply_slack' && s.refId === thread.id,
                 )
@@ -312,7 +314,8 @@ export function DeskWorkspace() {
                 <p className="text-[#a0aec0]">Research folder empty until quests unlock docs.</p>
               )}
               {docs.map((doc) => {
-                const st = state.researchDocs[doc.id]!
+                const st = state.researchDocs[doc.id]
+                if (!st) return null
                 const step = openSteps.find(
                   (s) => s.kind === 'research' && s.refId === doc.id,
                 )

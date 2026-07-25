@@ -190,9 +190,10 @@ describe('save rehydration', () => {
     expect(store.state.xp).toBeGreaterThanOrEqual(25)
     expect(store.state.inventorySlots).toHaveLength(12)
     expect(store.state.inventoryEvidence).toContain('ev_ticket_theme')
-    // Known defect (fixed in the save-robustness pass): migrateState resets
-    // inventorySlots before migrateInventory runs, so evidence documents are
-    // not rebuilt into the bag on rehydrate.
+    // Collected evidence is rebuilt into the bag as a document.
+    expect(
+      store.state.inventorySlots.some((s) => s?.evidenceId === 'ev_ticket_theme'),
+    ).toBe(true)
     expect(store.state.skills.discovery).toBeGreaterThan(0)
     expect(store.deskOpen).toBe(false)
     expect(store.activeInteraction).toBeNull()
@@ -233,5 +234,32 @@ describe('save rehydration', () => {
     const persisted = JSON.parse(raw!)
     expect(persisted.state.pack).toBeUndefined()
     expect(persisted.state.state.player.name).toBe('Test Player')
+  })
+
+  it('recovers from a corrupt or malformed save instead of crashing', async () => {
+    window.localStorage.setItem(SAVE_KEY, 'not valid json {{{')
+    await useGameStore.persist.rehydrate()
+    expect(useGameStore.getState().step).toBe('landing')
+
+    window.localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        state: {
+          step: 'not_a_real_step',
+          state: 'garbage',
+          completedInteractions: [42],
+          floorName: 9,
+          deskTab: 'nonsense',
+        },
+        version: 0,
+      }),
+    )
+    await useGameStore.persist.rehydrate()
+    const store = useGameStore.getState()
+    expect(store.step).toBe('landing')
+    expect(store.state.clockMinutes).toBe(DAY_START_MINUTES)
+    expect(store.completedInteractions).toEqual([])
+    expect(store.deskTab).toBe('tasks')
+    expect(store.pack).toBeNull()
   })
 })

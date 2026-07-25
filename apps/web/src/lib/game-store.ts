@@ -21,6 +21,7 @@ import {
   emptyInventory,
   eodSummary,
   endDay,
+  INVENTORY_CAPACITY,
   isDayComplete,
   isStepAvailable,
   markEmailRead,
@@ -44,7 +45,7 @@ import {
   type RunState,
 } from '@productsim/sim'
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
 
 type Step =
   | 'landing'
@@ -166,11 +167,12 @@ export function adoptLegacySave() {
   }
 }
 
-function migrateInventory(raw: RunState): (NonNullable<RunState['inventorySlots']>[number])[] {
-  if (Array.isArray(raw.inventorySlots) && raw.inventorySlots.length === 12) {
-    return raw.inventorySlots
-  }
-  let next: RunState = { ...raw, inventorySlots: emptyInventory() }
+function migrateInventory(raw: RunState): RunState['inventorySlots'] {
+  const hasValidSlots =
+    Array.isArray(raw.inventorySlots) && raw.inventorySlots.length === INVENTORY_CAPACITY
+  let next: RunState = hasValidSlots ? raw : { ...raw, inventorySlots: emptyInventory() }
+  // Ensure every collected evidence id is present as a document in the bag
+  // (addInventoryItem de-duplicates documents by evidenceId).
   for (const id of raw.inventoryEvidence ?? []) {
     next = addInventoryItem(next, {
       itemId: 'document',
@@ -185,13 +187,19 @@ function migrateInventory(raw: RunState): (NonNullable<RunState['inventorySlots'
   return next.inventorySlots
 }
 
+const VALID_INDUSTRY_IDS: readonly IndustryId[] = ['IND-B2B', 'IND-CON', 'IND-MKT']
+
 function migrateState(raw: RunState | null | undefined): RunState {
-  const base = createInitialState(raw?.seed ?? 42)
+  const seed = typeof raw?.seed === 'number' && Number.isFinite(raw.seed) ? raw.seed : 42
+  const base = createInitialState(seed)
   if (!raw) return base
   const merged: RunState = {
     ...base,
     ...raw,
     version: base.version,
+    industryId: VALID_INDUSTRY_IDS.includes(raw.industryId as IndustryId)
+      ? raw.industryId
+      : null,
     clockMinutes:
       typeof raw.clockMinutes === 'number' ? raw.clockMinutes : DAY_START_MINUTES,
     clockPaused: Boolean(raw.clockPaused),
@@ -212,16 +220,93 @@ function migrateState(raw: RunState | null | undefined): RunState {
     careerLevel: raw.careerLevel ?? base.careerLevel,
     externalOffers: raw.externalOffers ?? [],
     inventoryEvidence: raw.inventoryEvidence ?? [],
-    inventorySlots: emptyInventory(),
   }
   const withSlots = { ...merged, inventorySlots: migrateInventory(merged) }
   return withSlots.phase === 'work' ? syncDayGear(withSlots) : withSlots
 }
 
+const STEP_VALUES: readonly Step[] = [
+  'landing',
+  'setup',
+  'industry',
+  'email',
+  'arrival',
+  'interview_pl',
+  'interview_cpo',
+  'offer',
+  'morning',
+  'work',
+  'eod',
+  'debrief',
+]
+
+const DESK_TAB_VALUES: readonly DeskTab[] = ['tasks', 'email', 'slack', 'research']
+
+/**
+ * Structural check on persisted data before it is merged into the store.
+ * Anything malformed is dropped so a corrupt save degrades to a fresh field
+ * instead of crashing the game.
+ */
+function sanitisePersisted(persisted: unknown): Partial<GameStore> {
+  if (!persisted || typeof persisted !== 'object') return {}
+  const p = persisted as Record<string, unknown>
+  const out: Partial<GameStore> = {}
+  if (typeof p.step === 'string' && (STEP_VALUES as readonly string[]).includes(p.step)) {
+    out.step = p.step as Step
+  }
+  if (p.state && typeof p.state === 'object' && !Array.isArray(p.state)) {
+    out.state = p.state as RunState
+  }
+  if (
+    Array.isArray(p.completedInteractions) &&
+    p.completedInteractions.every((x) => typeof x === 'string')
+  ) {
+    out.completedInteractions = p.completedInteractions as string[]
+  }
+  if (typeof p.floorName === 'string') out.floorName = p.floorName
+  if (
+    typeof p.deskTab === 'string' &&
+    (DESK_TAB_VALUES as readonly string[]).includes(p.deskTab)
+  ) {
+    out.deskTab = p.deskTab as DeskTab
+  }
+  return out
+}
+
+/**
+ * localStorage can throw (private browsing, quota, disabled storage) and can
+ * hold corrupt JSON. Failures degrade to an unsaved in-memory session.
+ */
+const safeLocalStorage: StateStorage = {
+  getItem: (name) => {
+    try {
+      const raw = window.localStorage.getItem(name)
+      if (raw !== null) JSON.parse(raw)
+      return raw
+    } catch {
+      return null
+    }
+  },
+  setItem: (name, value) => {
+    try {
+      window.localStorage.setItem(name, value)
+    } catch {
+      // Save skipped — the session keeps playing in memory.
+    }
+  },
+  removeItem: (name) => {
+    try {
+      window.localStorage.removeItem(name)
+    } catch {
+      // Nothing to recover.
+    }
+  },
+}
+
 function clearBrowserSaves() {
   if (typeof window === 'undefined') return
   for (const key of LEGACY_SAVE_KEYS) {
-    window.localStorage.removeItem(key)
+    safeLocalStorage.removeItem(key)
   }
 }
 
@@ -968,6 +1053,7 @@ export const useGameStore = create<GameStore>()(
     }),
     {
       name: SAVE_KEY,
+      storage: createJSONStorage(() => safeLocalStorage),
       // The content pack is deliberately not persisted: it is large and fully
       // deterministic, so it is rebuilt from industryId + seed on rehydrate.
       partialize: (s) => ({
@@ -978,8 +1064,8 @@ export const useGameStore = create<GameStore>()(
         deskTab: s.deskTab,
       }),
       merge: (persisted, current) => {
-        const p = persisted as Partial<GameStore> | undefined
-        const state = migrateState(p?.state)
+        const p = sanitisePersisted(persisted)
+        const state = migrateState(p.state)
         return {
           ...current,
           ...p,

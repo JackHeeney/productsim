@@ -8,6 +8,7 @@ import {
   industries,
   isDayComplete,
   morningBriefLines,
+  SAVE_KEY,
   useGameStore,
 } from '@/lib/game-store'
 import { formatClockWithSeconds } from '@productsim/sim'
@@ -96,6 +97,16 @@ export function GameApp() {
   const handleOfficeInteract = (item: Interactable) => {
     interactSpot(item)
   }
+
+  // Recovery screen for states that should not occur (missing pack/scene
+  // after a bad save or content change) — restart rather than crash.
+  const recoveryShell = (
+    <Shell title="Loading">
+      <button type="button" onClick={startFresh} className="rounded-lg bg-teal-800 px-4 py-2 text-white">
+        Restart
+      </button>
+    </Shell>
+  )
 
   const nearbyPrompt = (item: Interactable) => {
     if (item.kind === 'elevator') return 'E · Take elevator'
@@ -194,7 +205,7 @@ export function GameApp() {
           </button>
         </div>
         <p className="text-sm text-slate-600">
-          Saves locally (`productsim.save.v4`). ~8 real minutes per in-game day. UK English.
+          Saves locally (`{SAVE_KEY}`). ~8 real minutes per in-game day. UK English.
         </p>
       </Shell>
     )
@@ -275,7 +286,8 @@ export function GameApp() {
   }
 
   if (step === 'interview_pl' && pack) {
-    const scene = pack.scenes.find((s) => s.id === 'intro_amira')!
+    const scene = pack.scenes.find((s) => s.id === 'intro_amira')
+    if (!scene) return recoveryShell
     return (
       <Shell title={scene.title}>
         <InGameDialogue
@@ -290,7 +302,8 @@ export function GameApp() {
   }
 
   if (step === 'interview_cpo' && pack) {
-    const scene = pack.scenes.find((s) => s.id === 'intro_dylan')!
+    const scene = pack.scenes.find((s) => s.id === 'intro_dylan')
+    if (!scene) return recoveryShell
     return (
       <Shell title={scene.title}>
         <InGameDialogue
@@ -522,11 +535,5 @@ export function GameApp() {
     )
   }
 
-  return (
-    <Shell title="Loading">
-      <button type="button" onClick={startFresh} className="rounded-lg bg-teal-800 px-4 py-2 text-white">
-        Restart
-      </button>
-    </Shell>
-  )
+  return recoveryShell
 }

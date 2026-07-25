@@ -251,14 +251,14 @@ export function InGameDialogue({
             Continue
           </button>
         </div>
-      ) : (
+      ) : decision ? (
         <>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Your reply · {decision!.prompt}
+            Your reply · {decision.prompt}
           </p>
 
           <ul className="min-h-0 space-y-1.5 overflow-y-auto">
-            {decision!.options.map((opt, i) => {
+            {decision.options.map((opt, i) => {
               const selected = selectedOptionId === opt.id
               return (
                 <li key={opt.id}>
@@ -285,7 +285,7 @@ export function InGameDialogue({
           </ul>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-600/80 pt-2 text-[11px] text-slate-400">
-            <span>1–{decision!.options.length} · ↑↓ · Enter · Esc</span>
+            <span>1–{decision.options.length} · ↑↓ · Enter · Esc</span>
             <button
               type="button"
               disabled={!selectedOptionId}
@@ -297,7 +297,7 @@ export function InGameDialogue({
             </button>
           </div>
         </>
-      )}
+      ) : null}
     </section>
   )
 
