@@ -258,7 +258,6 @@ describe('save rehydration', () => {
     const store = useGameStore.getState()
     expect(store.step).toBe('landing')
     expect(store.state.clockMinutes).toBe(DAY_START_MINUTES)
-    expect(store.completedInteractions).toEqual([])
     expect(store.deskTab).toBe('tasks')
     expect(store.pack).toBeNull()
   })

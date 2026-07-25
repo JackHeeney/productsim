@@ -5,6 +5,8 @@ import {
   getPack,
   industries,
   type ContentPack,
+  type QuestDef,
+  type QuestStepDef,
 } from '@productsim/content'
 import {
   addInventoryItem,
@@ -91,7 +93,6 @@ type GameStore = {
   selectedOptionId: string | null
   activeInteraction: ActiveInteraction
   floorName: string
-  completedInteractions: string[]
   deskOpen: boolean
   deskTab: DeskTab
   activeToast: MicroReward | null
@@ -108,7 +109,6 @@ type GameStore = {
   continueMorning: () => void
   finishWorkDay: () => void
   continueFromEod: () => void
-  openDebrief: () => void
   openDesk: (tab?: DeskTab, opts?: { remote?: boolean }) => void
   closeDesk: () => void
   setDeskTab: (tab: DeskTab) => void
@@ -128,9 +128,7 @@ type GameStore = {
   interactSpot: (spot: SpotInteract) => void
   closeInteraction: () => void
   setFloorName: (name: string) => void
-  noteFlavour: (label: string) => void
   tick: (realSeconds: number) => void
-  syncInbox: () => void
   completeDeskStep: (questId: string, stepId: string, replyOptionId?: string) => void
   consumeToast: () => void
   syncPause: () => void
@@ -257,12 +255,6 @@ function sanitisePersisted(persisted: unknown): Partial<GameStore> {
   if (p.state && typeof p.state === 'object' && !Array.isArray(p.state)) {
     out.state = p.state as RunState
   }
-  if (
-    Array.isArray(p.completedInteractions) &&
-    p.completedInteractions.every((x) => typeof x === 'string')
-  ) {
-    out.completedInteractions = p.completedInteractions as string[]
-  }
   if (typeof p.floorName === 'string') out.floorName = p.floorName
   if (
     typeof p.deskTab === 'string' &&
@@ -346,54 +338,52 @@ function findQuestStep(pack: ContentPack, questId: string, stepId: string) {
   return { quest, step }
 }
 
+/** Walk every quest for the first available step matching the predicate. */
+function findAvailableStep(
+  pack: ContentPack,
+  state: RunState,
+  matches: (step: QuestStepDef) => boolean,
+): { quest: QuestDef; step: QuestStepDef } | null {
+  for (const quest of pack.quests ?? []) {
+    for (const step of quest.steps) {
+      if (matches(step) && isStepAvailable(state, quest, step)) {
+        return { quest, step }
+      }
+    }
+  }
+  return null
+}
+
 function findStepForDecision(pack: ContentPack, decisionId: string, state: RunState) {
-  for (const quest of pack.quests ?? []) {
-    for (const step of quest.steps) {
-      if (step.decisionId === decisionId && isStepAvailable(state, quest, step)) {
-        return { quest, step }
-      }
-    }
-  }
-  return null
+  return findAvailableStep(pack, state, (step) => step.decisionId === decisionId)
 }
 
-function findAvailableTalkForSpot(
-  pack: ContentPack,
-  state: RunState,
-  spot: SpotInteract,
-) {
-  for (const quest of pack.quests ?? []) {
-    for (const step of quest.steps) {
-      if (step.kind !== 'talk_npc' || !isStepAvailable(state, quest, step)) continue
-      const npcMatch = spot.npcId && step.npcId === spot.npcId
-      const decisionMatch = spot.decisionId && step.decisionId === spot.decisionId
-      if (npcMatch || decisionMatch) return { quest, step }
-    }
-  }
-  return null
+function findAvailableTalkForSpot(pack: ContentPack, state: RunState, spot: SpotInteract) {
+  return findAvailableStep(
+    pack,
+    state,
+    (step) =>
+      step.kind === 'talk_npc' &&
+      (Boolean(spot.npcId && step.npcId === spot.npcId) ||
+        Boolean(spot.decisionId && step.decisionId === spot.decisionId)),
+  )
 }
 
-function findAvailableVisit(
-  pack: ContentPack,
-  state: RunState,
-  spotId: string,
-) {
-  for (const quest of pack.quests ?? []) {
-    for (const step of quest.steps) {
-      if (
-        step.kind === 'visit' &&
-        step.refId === spotId &&
-        isStepAvailable(state, quest, step)
-      ) {
-        return { quest, step }
-      }
-    }
-  }
-  return null
+function findAvailableVisit(pack: ContentPack, state: RunState, spotId: string) {
+  return findAvailableStep(
+    pack,
+    state,
+    (step) => step.kind === 'visit' && step.refId === spotId,
+  )
+}
+
+/** First quest step the player can act on right now, if any. */
+function nextAvailableStep(state: RunState, pack: ContentPack | null) {
+  return pack ? availableSteps(state, pack.quests ?? [])[0] : undefined
 }
 
 export function nextStepDirection(state: RunState, pack: ContentPack | null): string {
-  const next = pack ? availableSteps(state, pack.quests ?? [])[0] : undefined
+  const next = nextAvailableStep(state, pack)
   if (!next) {
     return 'Queue clear for now — explore the floors, or End day when you are ready.'
   }
@@ -435,8 +425,7 @@ function decisionFollowUpBody(
 }
 
 export function receptionDirection(state: RunState, pack: ContentPack | null): string {
-  const steps = pack ? availableSteps(state, pack.quests ?? []) : []
-  const next = steps[0]
+  const next = nextAvailableStep(state, pack)
   if (!next) {
     return 'Sam smiles. "Looks like your queue is clear. Explore if you like — plaza, kitchen, your desk — then End day when you are ready."'
   }
@@ -478,7 +467,6 @@ export const useGameStore = create<GameStore>()(
       selectedOptionId: null,
       activeInteraction: null,
       floorName: 'Lobby & Plaza',
-      completedInteractions: [],
       deskOpen: false,
       deskTab: 'tasks',
       activeToast: null,
@@ -492,7 +480,6 @@ export const useGameStore = create<GameStore>()(
           selectedOptionId: null,
           activeInteraction: null,
           floorName: 'Lobby & Plaza',
-          completedInteractions: [],
           deskOpen: false,
           deskTab: 'tasks',
           activeToast: null,
@@ -509,7 +496,6 @@ export const useGameStore = create<GameStore>()(
           selectedOptionId: null,
           activeInteraction: null,
           floorName: 'Lobby & Plaza',
-          completedInteractions: [],
           deskOpen: false,
           deskTab: 'tasks',
           activeToast: null,
@@ -536,14 +522,7 @@ export const useGameStore = create<GameStore>()(
       selectOption: (id) => set({ selectedOptionId: id }),
 
       confirmDecision: (decisionId, optionId) => {
-        const {
-          pack,
-          state,
-          selectedOptionId,
-          step,
-          completedInteractions,
-          activeInteraction,
-        } = get()
+        const { pack, state, selectedOptionId, step, activeInteraction } = get()
         const chosen = optionId ?? selectedOptionId
         if (!pack || !chosen) return
         const decision = decisionById(pack, decisionId)
@@ -574,10 +553,6 @@ export const useGameStore = create<GameStore>()(
           return
         }
         if (step === 'work') {
-          const done = completedInteractions.includes(decisionId)
-            ? completedInteractions
-            : [...completedInteractions, decisionId]
-
           const linked =
             activeInteraction?.questStepId && activeInteraction.questId
               ? findQuestStep(pack, activeInteraction.questId, activeInteraction.questStepId)
@@ -594,7 +569,6 @@ export const useGameStore = create<GameStore>()(
           set({
             state: toasted,
             selectedOptionId: null,
-            completedInteractions: done,
             deskOpen: false,
             activeToast: toast ?? get().activeToast,
             activeInteraction: {
@@ -615,7 +589,6 @@ export const useGameStore = create<GameStore>()(
             pack: null,
             selectedOptionId: null,
             activeInteraction: null,
-            completedInteractions: [],
             deskOpen: false,
           })
           return
@@ -672,13 +645,10 @@ export const useGameStore = create<GameStore>()(
         set({
           step: 'morning',
           state: next,
-          completedInteractions: [],
           deskOpen: false,
           activeInteraction: null,
         })
       },
-
-      openDebrief: () => set({ step: 'debrief' }),
 
       openDesk: (tab = 'tasks', opts) => {
         const state = get().state
@@ -924,10 +894,6 @@ export const useGameStore = create<GameStore>()(
 
       setFloorName: (name) => set({ floorName: name }),
 
-      noteFlavour: (label) => {
-        set({ state: appendLog(get().state, `Visited: ${label}`) })
-      },
-
       tick: (realSeconds) => {
         const { step, state, pack, deskOpen, activeInteraction } = get()
         if (step !== 'work' || deskOpen || activeInteraction) return
@@ -942,10 +908,6 @@ export const useGameStore = create<GameStore>()(
           return
         }
         set({ state: next })
-      },
-
-      syncInbox: () => {
-        set({ state: withInbox(get().state, get().pack) })
       },
 
       completeDeskStep: (questId, stepId, replyOptionId) => {
@@ -970,6 +932,15 @@ export const useGameStore = create<GameStore>()(
           return
         }
 
+        // Apply a chosen reply's effects and XP, shared by Slack and email.
+        const applyReply = (
+          s: RunState,
+          opt: { effectsImmediate?: Parameters<typeof applyEffects>[1]; xp?: number },
+        ): RunState => {
+          const applied = applyEffects(s, opt.effectsImmediate ?? [])
+          return { ...applied, xp: applied.xp + (opt.xp ?? 0) }
+        }
+
         let next = state
 
         if (step.kind === 'read_email' && step.refId) {
@@ -984,36 +955,20 @@ export const useGameStore = create<GameStore>()(
             const thread = pack.slackThreads?.find((t) => t.id === step.refId)
             const opt = thread?.replyOptions?.find((o) => o.id === replyOptionId)
             if (opt) {
-              next = applyEffects(next, opt.effectsImmediate ?? [])
-              next = {
-                ...next,
-                xp: next.xp + (opt.xp ?? 0),
-              }
+              next = applyReply(next, opt)
               next = markSlackReplied(next, step.refId, replyOptionId)
             }
           }
         }
-        if (step.kind === 'send_email' && step.refId && replyOptionId) {
+        if (
+          (step.kind === 'send_email' || step.kind === 'read_email') &&
+          step.refId &&
+          replyOptionId
+        ) {
           const mail = pack.emails?.find((e) => e.id === step.refId)
           const opt = mail?.replyOptions?.find((o) => o.id === replyOptionId)
           if (opt) {
-            next = applyEffects(next, opt.effectsImmediate ?? [])
-            next = {
-              ...next,
-              xp: next.xp + (opt.xp ?? 0),
-            }
-            next = markEmailReplied(next, step.refId, replyOptionId)
-          }
-        }
-        if (step.kind === 'read_email' && step.refId && replyOptionId) {
-          const mail = pack.emails?.find((e) => e.id === step.refId)
-          const opt = mail?.replyOptions?.find((o) => o.id === replyOptionId)
-          if (opt) {
-            next = applyEffects(next, opt.effectsImmediate ?? [])
-            next = {
-              ...next,
-              xp: next.xp + (opt.xp ?? 0),
-            }
+            next = applyReply(next, opt)
             next = markEmailReplied(next, step.refId, replyOptionId)
           }
         }
@@ -1059,7 +1014,6 @@ export const useGameStore = create<GameStore>()(
       partialize: (s) => ({
         step: s.step,
         state: s.state,
-        completedInteractions: s.completedInteractions,
         floorName: s.floorName,
         deskTab: s.deskTab,
       }),

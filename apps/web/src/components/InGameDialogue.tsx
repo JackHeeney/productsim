@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useGameStore } from '@/lib/game-store'
 import { portraitUrl } from '@/lib/portraits'
 
@@ -71,9 +71,9 @@ export function InGameDialogue({
     return () => window.clearTimeout(id)
   }, [fullBody, typedLen])
 
-  const skipTyping = () => {
+  const skipTyping = useCallback(() => {
     if (typing) setTypedLen(fullBody.length)
-  }
+  }, [typing, fullBody.length])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -142,7 +142,7 @@ export function InGameDialogue({
     onConfirm,
     onClose,
     typing,
-    fullBody.length,
+    skipTyping,
   ])
 
   if (!isFlavour && !decision) return null
