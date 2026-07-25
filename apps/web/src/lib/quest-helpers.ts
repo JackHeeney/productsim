@@ -94,7 +94,7 @@ function nextAvailableStep(state: RunState, pack: ContentPack | null) {
 export function nextStepDirection(state: RunState, pack: ContentPack | null): string {
   const next = nextAvailableStep(state, pack)
   if (!next) {
-    return 'Queue clear for now — explore the floors, or End day when you are ready.'
+    return 'Queue clear for now — explore the floors, or leave via the Lobby exit when you are ready.'
   }
   if (next.kind === 'talk_npc') {
     if (next.npcId === 'npc_pl') return 'Next: find Amira on Floor 2 — Product.'
@@ -136,7 +136,7 @@ export function decisionFollowUpBody(
 export function receptionDirection(state: RunState, pack: ContentPack | null): string {
   const next = nextAvailableStep(state, pack)
   if (!next) {
-    return 'Sam smiles. "Looks like your queue is clear. Explore if you like — plaza, kitchen, your desk — then End day when you are ready."'
+    return 'Sam smiles. "Looks like your queue is clear. Explore if you like — plaza, kitchen, your desk — then head out through the Lobby exit when you are ready."'
   }
   if (next.kind === 'talk_npc' && next.npcId === 'npc_pl') {
     return 'Sam looks up. "Amira is on Floor 2 — Product. Elevator to your right."'

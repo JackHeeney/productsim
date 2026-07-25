@@ -106,6 +106,7 @@ const STEP_VALUES: readonly Step[] = [
   'industry',
   'email',
   'arrival',
+  'reception',
   'interview_pl',
   'interview_cpo',
   'offer',
@@ -114,6 +115,15 @@ const STEP_VALUES: readonly Step[] = [
   'eod',
   'debrief',
 ]
+
+/** Map retired / reordered step ids from older saves. */
+export function migrateStep(raw: unknown): Step | undefined {
+  if (typeof raw !== 'string') return undefined
+  // Street commute cutscene removed — resume at HQ walk-in.
+  if (raw === 'travel') return 'arrival'
+  if ((STEP_VALUES as readonly string[]).includes(raw)) return raw as Step
+  return undefined
+}
 
 const DESK_TAB_VALUES: readonly DeskTab[] = ['tasks', 'email', 'slack', 'research']
 
@@ -126,9 +136,8 @@ export function sanitisePersisted(persisted: unknown): Partial<GameStore> {
   if (!persisted || typeof persisted !== 'object') return {}
   const p = persisted as Record<string, unknown>
   const out: Partial<GameStore> = {}
-  if (typeof p.step === 'string' && (STEP_VALUES as readonly string[]).includes(p.step)) {
-    out.step = p.step as Step
-  }
+  const step = migrateStep(p.step)
+  if (step) out.step = step
   if (p.state && typeof p.state === 'object' && !Array.isArray(p.state)) {
     out.state = p.state as RunState
   }

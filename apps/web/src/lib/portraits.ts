@@ -21,6 +21,7 @@ const ROLE_FILE: Record<string, string> = {
 
 export function portraitRoleFromSpeaker(speaker: string): keyof typeof ROLE_FILE | null {
   const s = speaker.toLowerCase()
+  if (s === 'player' || s === 'you' || s.startsWith('player')) return 'player'
   if (s.includes('dylan') || s.includes('cpo')) return 'cpo'
   if (s.includes('amira') || s.includes('product lead')) return 'product_lead'
   if (s.includes('priya') || s.includes('eng lead') || s.includes('engineering lead')) {

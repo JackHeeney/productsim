@@ -3,6 +3,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useGameStore } from '@/lib/game-store'
 import { portraitUrl } from '@/lib/portraits'
+import {
+  DialogueChrome,
+  DialogueNameplate,
+  DialoguePortrait,
+  PixelBtn,
+} from '@/components/ui/PixelChrome'
 
 type Props = {
   decisionId?: string
@@ -12,17 +18,29 @@ type Props = {
   onConfirm: (optionId?: string) => void
   onClose?: () => void
   embedded?: boolean
+  /** Flavour-mode primary button label (default: Continue). */
+  continueLabel?: string
 }
 
 const TYPE_MS = 22
 
 function roleFromSpeaker(speaker: string) {
   const s = speaker.toLowerCase()
-  if (s.includes('priya') || s.includes('eng')) return 'ENGINEERING LEAD'
+  if (s === 'you' || s.startsWith('you ·') || s.startsWith('player')) return 'YOU'
+  if (s.includes('priya') || s.includes('eng lead') || s.includes('engineering')) {
+    return 'ENGINEERING LEAD'
+  }
   if (s.includes('dylan') || s.includes('cpo')) return 'CPO'
-  if (s.includes('amira') || s.includes('product')) return 'PRODUCT LEAD'
+  if (s.includes('amira') || s.includes('product lead')) return 'PRODUCT LEAD'
+  if (s.includes('jordan') || s.includes('support')) return 'SUPPORT'
   if (s.includes('sam') || s.includes('reception')) return 'RECEPTION'
-  if (s.includes('kitchen') || s.includes('plaza') || s.includes('desk') || s.includes('war') || s.includes('board')) {
+  if (
+    s.includes('kitchen') ||
+    s.includes('plaza') ||
+    s.includes('desk') ||
+    s.includes('war') ||
+    s.includes('board')
+  ) {
     return 'OFFICE'
   }
   return 'COLLEAGUE'
@@ -36,30 +54,40 @@ export function InGameDialogue({
   onConfirm,
   onClose,
   embedded = true,
+  continueLabel = 'Continue',
 }: Props) {
   const pack = useGameStore((s) => s.pack)
   const selectedOptionId = useGameStore((s) => s.selectedOptionId)
   const selectOption = useGameStore((s) => s.selectOption)
-  const decision = mode === 'decision' && decisionId
-    ? pack?.decisions.find((d) => d.id === decisionId)
-    : undefined
+  const decision =
+    mode === 'decision' && decisionId
+      ? pack?.decisions.find((d) => d.id === decisionId)
+      : undefined
   const isFlavour = mode === 'flavour' || !decision
   const role = roleFromSpeaker(speaker)
-  const accent = role.includes('ENG')
-    ? '#e9a319'
-    : role.includes('CPO')
-      ? '#94a3b8'
-      : role.includes('RECEPTION')
-        ? '#db7c8e'
-        : role.includes('OFFICE')
-          ? '#7dd3fc'
-          : '#2a9d8f'
+  const speakerName = speaker.split('·')[0]?.trim() || speaker
+  const accent = role.includes('YOU')
+    ? '#b45309'
+    : role.includes('ENG')
+      ? '#b45309'
+      : role.includes('CPO')
+        ? '#475569'
+        : role.includes('SUPPORT')
+          ? '#be185d'
+          : role.includes('RECEPTION')
+            ? '#be123c'
+            : role.includes('OFFICE')
+              ? '#0369a1'
+              : '#0f766e'
 
   const fullBody = body ?? ''
   const [typedLen, setTypedLen] = useState(0)
   const typing = fullBody.length > 0 && typedLen < fullBody.length
   const visibleBody = fullBody.slice(0, typedLen)
-  const portrait = portraitUrl(speaker, 'neutral')
+  const portrait =
+    role === 'YOU'
+      ? portraitUrl('player', 'neutral')
+      : portraitUrl(speaker, 'neutral')
 
   useEffect(() => {
     setTypedLen(0)
@@ -87,6 +115,7 @@ export function InGameDialogue({
       }
 
       if (typing) {
+        // Space / Enter skip typewriter and show the full line instantly.
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           skipTyping()
@@ -148,68 +177,33 @@ export function InGameDialogue({
   if (!isFlavour && !decision) return null
 
   const panel = (
-    <section
-      className={`pointer-events-auto flex max-h-[52%] flex-col gap-3 border border-slate-500/80 bg-slate-900/92 p-3 text-slate-100 shadow-2xl backdrop-blur-md sm:p-4 ${
-        embedded ? '' : 'rounded-lg'
-      }`}
-      role="dialog"
+    <DialogueChrome
+      className={embedded ? '' : ''}
       aria-label={isFlavour ? `Looking at ${speaker}` : `Conversation with ${speaker}`}
-      style={{ imageRendering: 'auto' }}
     >
-      <div className="flex gap-3">
-        <div
-          className="h-16 w-16 shrink-0 overflow-hidden border-2 border-slate-600 bg-slate-800 sm:h-20 sm:w-20"
-          style={{
-            imageRendering: 'pixelated',
-            boxShadow: 'inset -4px -4px 0 rgba(0,0,0,.35)',
-            background: portrait
-              ? undefined
-              : `linear-gradient(180deg, ${accent} 0 28%, #e8b898 28% 55%, ${accent} 55% 100%)`,
-          }}
-          aria-hidden
-        >
-          {portrait && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={portrait}
-              alt=""
-              width={80}
-              height={80}
-              className="h-full w-full object-cover"
-              style={{ imageRendering: 'pixelated' }}
-              draggable={false}
-            />
-          )}
-        </div>
+      {/* Speech row — same composition as panel_dialogue.png */}
+      <div className="flex items-start gap-3">
+        <DialoguePortrait src={portrait} fallbackAccent={accent} />
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <p
-                className="text-[10px] font-bold uppercase tracking-[0.2em]"
-                style={{ color: accent }}
-              >
-                {role}
-              </p>
-              <h2 className="truncate text-base font-semibold text-white sm:text-lg">
-                {speaker.split('·')[0].trim()}
-              </h2>
-            </div>
+            <DialogueNameplate role={role} name={speakerName} accent={accent} />
             {onClose && (
-              <button
-                type="button"
+              <PixelBtn
+                variant="secondary"
                 onClick={onClose}
-                className="rounded border border-slate-500 px-2 py-1 text-[10px] uppercase tracking-wide text-slate-300"
+                className="!min-h-7 !min-w-0 px-2 text-[10px] uppercase tracking-wide"
               >
                 Esc
-              </button>
+              </PixelBtn>
             )}
           </div>
           {fullBody && (
             <button
               type="button"
               onClick={skipTyping}
-              className="w-full rounded border border-slate-600/80 bg-slate-950/50 px-3 py-2 text-left text-sm leading-relaxed text-slate-100"
+              className="relative w-full px-1 py-1 text-left text-sm leading-relaxed text-slate-800"
               aria-live="polite"
+              style={{ imageRendering: 'auto' }}
             >
               <span>
                 {visibleBody}
@@ -221,6 +215,14 @@ export function InGameDialogue({
                   />
                 )}
               </span>
+              {!typing && isFlavour && (
+                <span
+                  className="absolute bottom-0 right-1 text-xs font-bold text-slate-500"
+                  aria-hidden
+                >
+                  ▾
+                </span>
+              )}
               <span className="sr-only">{fullBody}</span>
             </button>
           )}
@@ -228,33 +230,23 @@ export function InGameDialogue({
       </div>
 
       {typing ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-600/80 pt-2 text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-slate-800/80 pt-2 text-[11px] text-slate-600">
           <span>Enter · Skip</span>
-          <button
-            type="button"
-            onClick={skipTyping}
-            className="rounded px-3 py-1.5 text-xs font-semibold text-slate-950"
-            style={{ background: accent }}
-          >
+          <PixelBtn variant="primary" onClick={skipTyping}>
             Skip
-          </button>
+          </PixelBtn>
         </div>
       ) : isFlavour ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-600/80 pt-2 text-[11px] text-slate-400">
-          <span>Enter · Continue · Esc</span>
-          <button
-            type="button"
-            onClick={() => onConfirm()}
-            className="rounded px-3 py-1.5 text-xs font-semibold text-slate-950"
-            style={{ background: accent }}
-          >
-            Continue
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-slate-800/80 pt-2 text-[11px] text-slate-600">
+          <span>Enter · {continueLabel} · Esc</span>
+          <PixelBtn variant="success" onClick={() => onConfirm()}>
+            {continueLabel}
+          </PixelBtn>
         </div>
       ) : decision ? (
         <>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Your reply · {decision.prompt}
+          <p className="border-t-2 border-slate-800/80 pt-2 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+            Your reply
           </p>
 
           <ul className="min-h-0 space-y-1.5 overflow-y-auto">
@@ -265,44 +257,53 @@ export function InGameDialogue({
                   <button
                     type="button"
                     onClick={() => selectOption(opt.id)}
-                    className={`flex w-full items-start gap-3 rounded border px-3 py-2 text-left text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 ${
-                      selected
-                        ? 'border-teal-400 bg-teal-500/20'
-                        : 'border-slate-600 bg-slate-800/70 hover:border-slate-400'
-                    }`}
+                    className="flex w-full items-start gap-3 px-2.5 py-2 text-left text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                    style={{
+                      imageRendering: 'pixelated',
+                      backgroundColor: selected ? '#dbeafe' : '#f8fafc',
+                      border: selected ? '3px solid #1d4ed8' : '2px solid #1e293b',
+                      boxShadow: selected
+                        ? 'inset 0 -2px 0 #93c5fd'
+                        : 'inset 0 -2px 0 #cbd5e1',
+                    }}
                   >
                     <span
-                      className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded font-mono text-xs font-bold text-slate-950"
-                      style={{ background: accent }}
+                      className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center font-mono text-xs font-bold text-white"
+                      style={{
+                        background: selected ? '#1d4ed8' : '#1e293b',
+                        border: '1px solid #0f172a',
+                      }}
                     >
                       {i + 1}
                     </span>
-                    <span>{opt.label}</span>
+                    <span className="text-slate-800">{opt.label}</span>
                   </button>
                 </li>
               )
             })}
           </ul>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-600/80 pt-2 text-[11px] text-slate-400">
-            <span>1–{decision.options.length} · ↑↓ · Enter · Esc</span>
-            <button
-              type="button"
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-slate-800/80 pt-2 text-[11px] text-slate-600">
+            <span>
+              1–{decision.options.length} · ↑↓ · Enter · Esc
+            </span>
+            <PixelBtn
+              variant="primary"
               disabled={!selectedOptionId}
               onClick={() => onConfirm(selectedOptionId ?? undefined)}
-              className="rounded px-3 py-1.5 text-xs font-semibold text-slate-950 disabled:cursor-not-allowed disabled:bg-slate-600 disabled:text-slate-300"
-              style={{ background: selectedOptionId ? accent : undefined }}
             >
               Reply
-            </button>
+            </PixelBtn>
           </div>
         </>
       ) : null}
-    </section>
+    </DialogueChrome>
   )
 
   if (!embedded) return panel
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3 sm:p-4">{panel}</div>
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3 sm:p-4">
+      {panel}
+    </div>
   )
 }

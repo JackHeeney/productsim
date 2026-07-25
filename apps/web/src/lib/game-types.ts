@@ -7,6 +7,7 @@ export type Step =
   | 'industry'
   | 'email'
   | 'arrival'
+  | 'reception'
   | 'interview_pl'
   | 'interview_cpo'
   | 'offer'
@@ -31,6 +32,8 @@ export type ActiveInteraction = {
 export type SpotInteract = {
   id: string
   label: string
+  /** Personal name for dialogue; floating label can stay role-first. */
+  name?: string
   sceneId?: string
   decisionId?: string
   npcId?: string
@@ -51,10 +54,13 @@ export type GameStore = {
   eodLines: string[]
   startFresh: () => void
   resetSave: () => void
+  /** Name (+ future character creator). */
   submitSetup: (name: string) => void
   chooseIndustry: (id: IndustryId) => void
   continueFromEmail: () => void
   continueFromArrival: () => void
+  /** Reception welcome cutscene finished — go to interview. */
+  continueFromReception: () => void
   selectOption: (id: string) => void
   confirmDecision: (decisionId: string, optionId?: string) => void
   continueAfterOffer: () => void

@@ -12,12 +12,23 @@ import { RewardToasts } from '@/components/RewardToasts'
 import type { Interactable } from '@/game/office/floors'
 
 function nearbyPrompt(item: Interactable) {
-  if (item.kind === 'elevator') return 'E · Take elevator'
-  if (item.id === 'kitchen') return 'E · Grab a snack (~15m)'
-  if (item.id === 'npc_reception') return 'E · Ask reception (~10m)'
-  if (item.id === 'desk_player' || item.kind === 'desk') return 'E · Open desk (Tasks / Email / Slack / Research)'
-  if (item.kind === 'npc') return `E · Talk to ${item.label}`
-  return `E · ${item.label}`
+  if (item.kind === 'elevator') {
+    // Cabin buttons use short floor ids (G / 2 / 3 / 4).
+    return item.targetFloor ? `E - Floor ${item.label}` : 'E - Take elevator'
+  }
+  if (item.kind === 'note') return `E - Read ${item.label.toLowerCase()}`
+  if (item.id === 'coffee_machine') return 'E - Brew a coffee (~5m)'
+  if (item.id === 'kitchen') return 'E - Grab a snack (~15m)'
+  if (item.id === 'door_exit') return 'E - Leave for the day'
+  if (item.id === 'meeting_product') return 'E - Sit in on the war room'
+  if (item.id === 'boardroom') return 'E - Start a board meeting'
+  if (item.id === 'npc_reception') return 'E - Ask reception (~10m)'
+  if (item.id === 'desk_player' || item.kind === 'desk') return 'E - Open desk (Tasks / Email / Slack / Research)'
+  if (item.kind === 'npc') {
+    const who = item.name ?? item.label.split('·')[0]?.trim() ?? item.label
+    return `E - Talk to ${who}`
+  }
+  return `E - ${item.label}`
 }
 
 export function WorkScreen({ pack }: { pack: ContentPack }) {

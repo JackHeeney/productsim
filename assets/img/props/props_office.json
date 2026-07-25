@@ -1,0 +1,282 @@
+{
+  "image": "props_office.png",
+  "format": "RGBA8888",
+  "style": "productsim_hd_pixel_office",
+  "perspective": "top_down_three_quarter",
+  "grid": 16,
+  "cell": 56,
+  "gutter": 2,
+  "cols": 5,
+  "rows": 4,
+  "count": 19,
+  "frames": {
+    "desk_with_monitor": {
+      "x": 6,
+      "y": 25,
+      "w": 48,
+      "h": 32,
+      "cell": {
+        "x": 2,
+        "y": 2,
+        "w": 56,
+        "h": 56
+      },
+      "file": "desk_with_monitor.png"
+    },
+    "desk_empty": {
+      "x": 64,
+      "y": 25,
+      "w": 48,
+      "h": 32,
+      "cell": {
+        "x": 60,
+        "y": 2,
+        "w": 56,
+        "h": 56
+      },
+      "file": "desk_empty.png"
+    },
+    "rolling_chair": {
+      "x": 138,
+      "y": 25,
+      "w": 16,
+      "h": 32,
+      "cell": {
+        "x": 118,
+        "y": 2,
+        "w": 56,
+        "h": 56
+      },
+      "file": "rolling_chair.png"
+    },
+    "meeting_table": {
+      "x": 180,
+      "y": 25,
+      "w": 48,
+      "h": 32,
+      "cell": {
+        "x": 176,
+        "y": 2,
+        "w": 56,
+        "h": 56
+      },
+      "file": "meeting_table.png"
+    },
+    "whiteboard": {
+      "x": 238,
+      "y": 25,
+      "w": 48,
+      "h": 32,
+      "cell": {
+        "x": 234,
+        "y": 2,
+        "w": 56,
+        "h": 56
+      },
+      "file": "whiteboard.png"
+    },
+    "sofa": {
+      "x": 6,
+      "y": 83,
+      "w": 48,
+      "h": 32,
+      "cell": {
+        "x": 2,
+        "y": 60,
+        "w": 56,
+        "h": 56
+      },
+      "file": "sofa.png"
+    },
+    "bookshelf": {
+      "x": 72,
+      "y": 83,
+      "w": 32,
+      "h": 32,
+      "cell": {
+        "x": 60,
+        "y": 60,
+        "w": 56,
+        "h": 56
+      },
+      "file": "bookshelf.png"
+    },
+    "potted_plant": {
+      "x": 138,
+      "y": 83,
+      "w": 16,
+      "h": 32,
+      "cell": {
+        "x": 118,
+        "y": 60,
+        "w": 56,
+        "h": 56
+      },
+      "file": "potted_plant.png"
+    },
+    "coffee_machine": {
+      "x": 196,
+      "y": 83,
+      "w": 16,
+      "h": 32,
+      "cell": {
+        "x": 176,
+        "y": 60,
+        "w": 56,
+        "h": 56
+      },
+      "file": "coffee_machine.png"
+    },
+    "water_cooler": {
+      "x": 254,
+      "y": 83,
+      "w": 16,
+      "h": 32,
+      "cell": {
+        "x": 234,
+        "y": 60,
+        "w": 56,
+        "h": 56
+      },
+      "file": "water_cooler.png"
+    },
+    "printer": {
+      "x": 14,
+      "y": 141,
+      "w": 32,
+      "h": 32,
+      "cell": {
+        "x": 2,
+        "y": 118,
+        "w": 56,
+        "h": 56
+      },
+      "file": "printer.png"
+    },
+    "filing_cabinet": {
+      "x": 80,
+      "y": 141,
+      "w": 16,
+      "h": 32,
+      "cell": {
+        "x": 60,
+        "y": 118,
+        "w": 56,
+        "h": 56
+      },
+      "file": "filing_cabinet.png"
+    },
+    "trash_bin": {
+      "x": 138,
+      "y": 157,
+      "w": 16,
+      "h": 16,
+      "cell": {
+        "x": 118,
+        "y": 118,
+        "w": 56,
+        "h": 56
+      },
+      "file": "trash_bin.png"
+    },
+    "laptop": {
+      "x": 196,
+      "y": 157,
+      "w": 16,
+      "h": 16,
+      "cell": {
+        "x": 176,
+        "y": 118,
+        "w": 56,
+        "h": 56
+      },
+      "file": "laptop.png"
+    },
+    "desktop_pc": {
+      "x": 254,
+      "y": 141,
+      "w": 16,
+      "h": 32,
+      "cell": {
+        "x": 234,
+        "y": 118,
+        "w": 56,
+        "h": 56
+      },
+      "file": "desktop_pc.png"
+    },
+    "vending_machine": {
+      "x": 14,
+      "y": 183,
+      "w": 32,
+      "h": 48,
+      "cell": {
+        "x": 2,
+        "y": 176,
+        "w": 56,
+        "h": 56
+      },
+      "file": "vending_machine.png"
+    },
+    "elevator_cabin_marker": {
+      "x": 72,
+      "y": 199,
+      "w": 32,
+      "h": 32,
+      "cell": {
+        "x": 60,
+        "y": 176,
+        "w": 56,
+        "h": 56
+      },
+      "file": "elevator_cabin_marker.png"
+    },
+    "reception_desk": {
+      "x": 122,
+      "y": 199,
+      "w": 48,
+      "h": 32,
+      "cell": {
+        "x": 118,
+        "y": 176,
+        "w": 56,
+        "h": 56
+      },
+      "file": "reception_desk.png"
+    },
+    "sticky_notes": {
+      "x": 196,
+      "y": 215,
+      "w": 16,
+      "h": 16,
+      "cell": {
+        "x": 176,
+        "y": 176,
+        "w": 56,
+        "h": 56
+      },
+      "file": "sticky_notes.png"
+    }
+  },
+  "phaserKeys": {
+    "desk_with_monitor": "prop_desk",
+    "desk_empty": "prop_desk_empty",
+    "rolling_chair": "prop_chair",
+    "meeting_table": "prop_table",
+    "whiteboard": "prop_whiteboard",
+    "sofa": "prop_sofa",
+    "bookshelf": "prop_bookshelf",
+    "potted_plant": "prop_plant",
+    "coffee_machine": "prop_coffee",
+    "water_cooler": "prop_water_cooler",
+    "printer": "prop_printer",
+    "filing_cabinet": "prop_filing",
+    "trash_bin": "prop_trash",
+    "laptop": "prop_laptop",
+    "desktop_pc": "prop_desktop_pc",
+    "vending_machine": "prop_vending",
+    "elevator_cabin_marker": "prop_elev_marker",
+    "reception_desk": "prop_reception",
+    "sticky_notes": "prop_sticky"
+  }
+}

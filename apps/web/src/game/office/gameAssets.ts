@@ -111,6 +111,28 @@ export function queueOfficeAssetLoad(scene: Phaser.Scene) {
   scene.load.image('prop_elev', `${IMG}/doors_elevators/elevator_closed.png`)
   scene.load.image('prop_elev_open', `${IMG}/doors_elevators/elevator_open.png`)
 
+  // Office props (single PNGs from assets/img/props)
+  scene.load.image('prop_desk', `${IMG}/props/desk_with_monitor.png`)
+  scene.load.image('prop_desk_empty', `${IMG}/props/desk_empty.png`)
+  scene.load.image('prop_chair', `${IMG}/props/rolling_chair.png`)
+  scene.load.image('prop_table', `${IMG}/props/meeting_table.png`)
+  scene.load.image('prop_whiteboard', `${IMG}/props/whiteboard.png`)
+  scene.load.image('prop_sofa', `${IMG}/props/sofa.png`)
+  scene.load.image('prop_bookshelf', `${IMG}/props/bookshelf.png`)
+  scene.load.image('prop_plant', `${IMG}/props/potted_plant.png`)
+  scene.load.image('prop_coffee', `${IMG}/props/coffee_machine.png`)
+  scene.load.image('prop_water_cooler', `${IMG}/props/water_cooler.png`)
+  scene.load.image('prop_printer', `${IMG}/props/printer.png`)
+  scene.load.image('prop_filing', `${IMG}/props/filing_cabinet.png`)
+  scene.load.image('prop_trash', `${IMG}/props/trash_bin.png`)
+  scene.load.image('prop_laptop', `${IMG}/props/laptop.png`)
+  scene.load.image('prop_desktop_pc', `${IMG}/props/desktop_pc.png`)
+  scene.load.image('prop_vending', `${IMG}/props/vending_machine.png`)
+  // Fridge stays procedural until a dedicated fridge PNG ships
+  scene.load.image('prop_elev_marker', `${IMG}/props/elevator_cabin_marker.png`)
+  scene.load.image('prop_reception', `${IMG}/props/reception_desk.png`)
+  scene.load.image('prop_sticky', `${IMG}/props/sticky_notes.png`)
+
   for (const key of CAST_KEYS) {
     scene.load.spritesheet(charTex(key), `${IMG}/characters/sprites/${CHAR_FILE[key]}`, {
       frameWidth: 32,

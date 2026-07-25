@@ -1,0 +1,308 @@
+{
+  "image": "ui_chrome.png",
+  "format": "RGBA8888",
+  "style": "productsim_hd_pixel_ui",
+  "cell": 64,
+  "gutter": 2,
+  "cols": 8,
+  "rows": 4,
+  "count": 32,
+  "categories": {
+    "chrome": [
+      "panel_dialogue",
+      "toast_new_task",
+      "btn_primary",
+      "btn_secondary",
+      "btn_success",
+      "btn_alert",
+      "tab_active",
+      "tab_inactive",
+      "util_refresh",
+      "util_expand"
+    ],
+    "nineSlice": [
+      "panel_fill",
+      "panel_corner_tl",
+      "panel_corner_tr",
+      "panel_corner_bl",
+      "panel_corner_br",
+      "panel_edge_n",
+      "panel_edge_e",
+      "panel_edge_s",
+      "panel_edge_w"
+    ],
+    "inventoryIcons24": [
+      "icon_notebook",
+      "icon_envelope",
+      "icon_mug",
+      "icon_badge",
+      "icon_phone",
+      "icon_folder"
+    ],
+    "systemIcons16": [
+      "icon_location",
+      "icon_calendar",
+      "icon_settings",
+      "icon_mail",
+      "icon_lock",
+      "icon_trophy",
+      "icon_cloud"
+    ]
+  },
+  "frames": {
+    "panel_dialogue": {
+      "x": 3,
+      "y": 3,
+      "w": 62,
+      "h": 62,
+      "native": {
+        "w": 192,
+        "h": 72
+      },
+      "file": "panel_dialogue.png",
+      "note": "use single file for native resolution; atlas cell is preview-scaled"
+    },
+    "toast_new_task": {
+      "x": 69,
+      "y": 3,
+      "w": 62,
+      "h": 62,
+      "native": {
+        "w": 128,
+        "h": 80
+      },
+      "file": "toast_new_task.png",
+      "note": "use single file for native resolution; atlas cell is preview-scaled"
+    },
+    "btn_primary": {
+      "x": 135,
+      "y": 3,
+      "w": 62,
+      "h": 62,
+      "native": {
+        "w": 72,
+        "h": 24
+      },
+      "file": "btn_primary.png",
+      "note": "use single file for native resolution; atlas cell is preview-scaled"
+    },
+    "btn_secondary": {
+      "x": 201,
+      "y": 3,
+      "w": 62,
+      "h": 62,
+      "native": {
+        "w": 72,
+        "h": 24
+      },
+      "file": "btn_secondary.png",
+      "note": "use single file for native resolution; atlas cell is preview-scaled"
+    },
+    "btn_success": {
+      "x": 267,
+      "y": 3,
+      "w": 62,
+      "h": 62,
+      "native": {
+        "w": 72,
+        "h": 24
+      },
+      "file": "btn_success.png",
+      "note": "use single file for native resolution; atlas cell is preview-scaled"
+    },
+    "btn_alert": {
+      "x": 333,
+      "y": 3,
+      "w": 62,
+      "h": 62,
+      "native": {
+        "w": 72,
+        "h": 24
+      },
+      "file": "btn_alert.png",
+      "note": "use single file for native resolution; atlas cell is preview-scaled"
+    },
+    "tab_active": {
+      "x": 406,
+      "y": 24,
+      "w": 48,
+      "h": 20,
+      "file": "tab_active.png"
+    },
+    "tab_inactive": {
+      "x": 472,
+      "y": 24,
+      "w": 48,
+      "h": 20,
+      "file": "tab_inactive.png"
+    },
+    "util_refresh": {
+      "x": 26,
+      "y": 92,
+      "w": 16,
+      "h": 16,
+      "file": "util_refresh.png"
+    },
+    "util_expand": {
+      "x": 92,
+      "y": 92,
+      "w": 16,
+      "h": 16,
+      "file": "util_expand.png"
+    },
+    "panel_fill": {
+      "x": 162,
+      "y": 96,
+      "w": 8,
+      "h": 8,
+      "file": "panel_fill.png"
+    },
+    "panel_corner_tl": {
+      "x": 228,
+      "y": 96,
+      "w": 8,
+      "h": 8,
+      "file": "panel_corner_tl.png"
+    },
+    "panel_corner_tr": {
+      "x": 294,
+      "y": 96,
+      "w": 8,
+      "h": 8,
+      "file": "panel_corner_tr.png"
+    },
+    "panel_corner_bl": {
+      "x": 360,
+      "y": 96,
+      "w": 8,
+      "h": 8,
+      "file": "panel_corner_bl.png"
+    },
+    "panel_corner_br": {
+      "x": 426,
+      "y": 96,
+      "w": 8,
+      "h": 8,
+      "file": "panel_corner_br.png"
+    },
+    "panel_edge_n": {
+      "x": 492,
+      "y": 96,
+      "w": 8,
+      "h": 8,
+      "file": "panel_edge_n.png"
+    },
+    "panel_edge_e": {
+      "x": 30,
+      "y": 162,
+      "w": 8,
+      "h": 8,
+      "file": "panel_edge_e.png"
+    },
+    "panel_edge_s": {
+      "x": 96,
+      "y": 162,
+      "w": 8,
+      "h": 8,
+      "file": "panel_edge_s.png"
+    },
+    "panel_edge_w": {
+      "x": 162,
+      "y": 162,
+      "w": 8,
+      "h": 8,
+      "file": "panel_edge_w.png"
+    },
+    "icon_notebook": {
+      "x": 220,
+      "y": 154,
+      "w": 24,
+      "h": 24,
+      "file": "icon_notebook.png"
+    },
+    "icon_envelope": {
+      "x": 286,
+      "y": 154,
+      "w": 24,
+      "h": 24,
+      "file": "icon_envelope.png"
+    },
+    "icon_mug": {
+      "x": 352,
+      "y": 154,
+      "w": 24,
+      "h": 24,
+      "file": "icon_mug.png"
+    },
+    "icon_badge": {
+      "x": 418,
+      "y": 154,
+      "w": 24,
+      "h": 24,
+      "file": "icon_badge.png"
+    },
+    "icon_phone": {
+      "x": 484,
+      "y": 154,
+      "w": 24,
+      "h": 24,
+      "file": "icon_phone.png"
+    },
+    "icon_folder": {
+      "x": 22,
+      "y": 220,
+      "w": 24,
+      "h": 24,
+      "file": "icon_folder.png"
+    },
+    "icon_location": {
+      "x": 92,
+      "y": 224,
+      "w": 16,
+      "h": 16,
+      "file": "icon_location.png"
+    },
+    "icon_calendar": {
+      "x": 158,
+      "y": 224,
+      "w": 16,
+      "h": 16,
+      "file": "icon_calendar.png"
+    },
+    "icon_settings": {
+      "x": 224,
+      "y": 224,
+      "w": 16,
+      "h": 16,
+      "file": "icon_settings.png"
+    },
+    "icon_mail": {
+      "x": 290,
+      "y": 224,
+      "w": 16,
+      "h": 16,
+      "file": "icon_mail.png"
+    },
+    "icon_lock": {
+      "x": 356,
+      "y": 224,
+      "w": 16,
+      "h": 16,
+      "file": "icon_lock.png"
+    },
+    "icon_trophy": {
+      "x": 422,
+      "y": 224,
+      "w": 16,
+      "h": 16,
+      "file": "icon_trophy.png"
+    },
+    "icon_cloud": {
+      "x": 488,
+      "y": 224,
+      "w": 16,
+      "h": 16,
+      "file": "icon_cloud.png"
+    }
+  }
+}

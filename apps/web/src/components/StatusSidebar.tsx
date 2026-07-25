@@ -17,6 +17,8 @@ import {
 } from '@productsim/sim'
 import type { ContentPack } from '@productsim/content'
 import { nextStepDirection } from '@/lib/game-store'
+import { PixelIcon } from '@/components/ui/PixelChrome'
+import { inventoryIcon, ui } from '@/lib/uiAssets'
 
 type Props = {
   state: RunState
@@ -127,8 +129,9 @@ function InventoryGrid({
               onClick={() => onUseInventory(i)}
               className={`relative aspect-square rounded-sm border text-[9px] font-semibold leading-tight tracking-wide transition hover:brightness-125 ${slotAccent(slot.itemId)}`}
             >
-              <span className="absolute inset-0 flex items-center justify-center px-0.5 text-center">
-                {def.short}
+              <span className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 px-0.5 text-center">
+                <PixelIcon src={inventoryIcon(slot.itemId)} size={20} />
+                <span className="sr-only">{def.short}</span>
               </span>
               {slot.qty > 1 && (
                 <span className="absolute bottom-0 right-0 rounded-tl bg-slate-950/80 px-0.5 text-[8px] tabular-nums text-slate-200">
@@ -177,12 +180,18 @@ export const StatusSidebar = memo(function StatusSidebar({
       <div>
         <p className="text-[10px] uppercase tracking-[0.2em] text-teal-400/80">ProductSim</p>
         <p className="truncate text-sm font-medium text-slate-100">{companyName}</p>
-        <p className="text-xs text-slate-400">Day {state.dayIndex + 1} · {state.careerLevel}</p>
+        <p className="flex items-center gap-1.5 text-xs text-slate-400">
+          <PixelIcon src={ui.iconCalendar} size={14} />
+          Day {state.dayIndex + 1} · {state.careerLevel}
+        </p>
       </div>
 
       <div className="rounded border border-slate-700 bg-slate-950/60 p-2">
         <div className="flex items-end justify-between">
-          <span className="text-[10px] uppercase tracking-wide text-slate-500">Clock</span>
+          <span className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-slate-500">
+            <PixelIcon src={ui.iconCloud} size={12} />
+            Clock
+          </span>
           <span
             className={`font-mono text-xl tabular-nums leading-none ${nearEnd ? 'text-amber-300' : 'text-teal-200'}`}
           >
@@ -208,8 +217,15 @@ export const StatusSidebar = memo(function StatusSidebar({
         onClick={onOpenDesk}
         className="rounded border border-teal-500/40 bg-teal-500/10 px-2 py-2 text-left text-xs text-teal-100 hover:bg-teal-500/20"
       >
-        {remoteReady ? 'Open desk' : 'Desk (walk to seat)'}
-        {unread > 0 ? ` · ${unread} unread` : ''}
+        <span className="flex items-center gap-1.5">
+          <PixelIcon src={ui.iconNotebook} size={16} />
+          {remoteReady ? 'Open desk' : 'Desk (walk to seat)'}
+          {unread > 0 ? (
+            <span className="inline-flex items-center gap-0.5 text-amber-200">
+              · <PixelIcon src={ui.iconMail} size={12} /> {unread}
+            </span>
+          ) : null}
+        </span>
         <span className="mt-0.5 block text-[10px] text-slate-400">
           {remoteReady ? 'Hotkeys 1–4 · or Inventory' : 'Use your desk on Floor 2 · hotkeys after day 2'}
         </span>
@@ -217,7 +233,10 @@ export const StatusSidebar = memo(function StatusSidebar({
 
       {nextStep && (
         <div className="rounded border border-slate-700 bg-slate-950/40 p-2 text-xs">
-          <p className="text-[10px] uppercase tracking-wide text-slate-500">Next task</p>
+          <p className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-slate-500">
+            <PixelIcon src={ui.iconLocation} size={12} />
+            Next task
+          </p>
           <p className="mt-1 text-slate-200">{nextStep.label}</p>
           <p className="mt-1 text-[10px] leading-snug text-slate-400">{direction}</p>
         </div>
@@ -226,7 +245,12 @@ export const StatusSidebar = memo(function StatusSidebar({
       <InventoryGrid state={state} onUseInventory={onUseInventory} />
 
       <Meter label="Energy" value={state.energy} color="#2dd4bf" />
-      <Meter label={`Level ${level}`} value={into} max={max} color="#a78bfa" />
+      <div className="flex items-center gap-1.5">
+        <PixelIcon src={ui.iconTrophy} size={14} />
+        <div className="min-w-0 flex-1">
+          <Meter label={`Level ${level}`} value={into} max={max} color="#a78bfa" />
+        </div>
+      </div>
 
       <div className="space-y-2">
         <p className="text-[10px] uppercase tracking-wide text-slate-500">Trust</p>

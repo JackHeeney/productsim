@@ -106,8 +106,8 @@ export const harborlineScenes: ContentPack['scenes'] = [
     id: 'flavour_dylan_next',
     title: 'Dylan — wrap',
     npcIds: ['npc_cpo'],
-    body: 'Dylan closes his notebook. "That will do for today. Wander the floors if you like — kitchen, plaza, your desk — then End day when you are ready."',
-    a11ySummary: 'Dylan suggests exploring then ending the day.',
+    body: 'Dylan closes his notebook. "That will do for today. Wander the floors if you like — kitchen, plaza, your desk — then head out through the Lobby exit when you are ready."',
+    a11ySummary: 'Dylan suggests exploring then leaving via the Lobby exit.',
   },
   {
     id: 'flavour_amira_again',

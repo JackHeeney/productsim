@@ -6,6 +6,7 @@ import { RecoveryScreen } from '@/components/screens/Shell'
 import { LandingScreen } from '@/components/screens/LandingScreen'
 import { SetupScreen } from '@/components/screens/SetupScreen'
 import { IndustryScreen } from '@/components/screens/IndustryScreen'
+import { ReceptionScreen } from '@/components/screens/ReceptionScreen'
 import { InterviewScreen } from '@/components/screens/InterviewScreen'
 import { OfferScreen } from '@/components/screens/OfferScreen'
 import { MorningScreen } from '@/components/screens/MorningScreen'
@@ -13,9 +14,6 @@ import { WorkScreen } from '@/components/screens/WorkScreen'
 import { EodScreen } from '@/components/screens/EodScreen'
 import { DebriefScreen } from '@/components/screens/DebriefScreen'
 
-// One-shot onboarding cinematics: loaded on demand so they stay out of the
-// main bundle. In-gameplay overlays (desk, dialogue) stay static to avoid a
-// chunk-load hitch mid-play.
 const OpeningEmail = dynamic(() =>
   import('@/components/OpeningEmail').then((m) => m.OpeningEmail),
 )
@@ -48,6 +46,8 @@ export function GameApp() {
   if (step === 'arrival' && pack) {
     return <OpeningArrival companyName={pack.companyName} onEnter={continueFromArrival} />
   }
+
+  if (step === 'reception' && pack) return <ReceptionScreen />
 
   if (step === 'interview_pl' && pack) {
     return (

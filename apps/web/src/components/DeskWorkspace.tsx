@@ -2,6 +2,8 @@
 
 import { useGameStore, type DeskTab } from '@/lib/game-store'
 import { availableSteps, type QuestStepInput } from '@productsim/sim'
+import { PixelBtn, PixelIcon, PixelPanel, PixelTab } from '@/components/ui/PixelChrome'
+import { deskTabIcon, ui } from '@/lib/uiAssets'
 
 const TABS: { id: DeskTab; key: string; label: string }[] = [
   { id: 'tasks', key: '1', label: 'Tasks' },
@@ -61,41 +63,38 @@ export function DeskWorkspace() {
       role="dialog"
       aria-label="Desk workspace"
     >
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden border-4 border-[#1a1a2e] bg-[#0d1117] shadow-[8px_8px_0_#000] [image-rendering:pixelated]">
-        <div className="flex items-center justify-between gap-2 border-b-4 border-[#1a1a2e] bg-[#16213e] px-3 py-2">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#7fdbca]">
-              Deskide OS · v0.4
-            </p>
-            <h2 className="font-mono text-sm text-[#eaeaea]">Laptop — workplace tools</h2>
+      <PixelPanel className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden shadow-[8px_8px_0_#000]">
+        <div className="flex items-center justify-between gap-2 border-b-2 border-slate-600/80 bg-slate-950/50 px-3 py-2">
+          <div className="flex items-center gap-2">
+            <PixelIcon src={ui.iconNotebook} size={24} />
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-teal-300/90">
+                Deskide OS · v0.4
+              </p>
+              <h2 className="font-mono text-sm text-slate-100">Laptop — workplace tools</h2>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={closeDesk}
-            className="border-2 border-[#eaeaea] bg-[#e94560] px-3 py-1 font-mono text-xs text-white hover:brightness-110"
-          >
+          <PixelBtn variant="alert" onClick={closeDesk} className="font-mono">
             Esc · Close
-          </button>
+          </PixelBtn>
         </div>
 
-        <div className="flex gap-1 border-b-4 border-[#1a1a2e] bg-[#0f3460] p-1">
+        <div className="flex gap-1 border-b-2 border-slate-600/80 bg-slate-950/40 p-1">
           {TABS.map((tab) => (
-            <button
+            <PixelTab
               key={tab.id}
-              type="button"
+              active={deskTab === tab.id}
               onClick={() => setDeskTab(tab.id)}
-              className={`flex-1 border-2 px-2 py-2 font-mono text-xs ${
-                deskTab === tab.id
-                  ? 'border-[#7fdbca] bg-[#1a1a2e] text-[#7fdbca]'
-                  : 'border-transparent bg-[#16213e] text-[#a0aec0] hover:text-white'
-              }`}
             >
-              <span className="text-[#e94560]">{tab.key}</span> {tab.label}
-            </button>
+              <PixelIcon src={deskTabIcon[tab.id]} size={16} />
+              <span>
+                <span className="text-rose-300">{tab.key}</span> {tab.label}
+              </span>
+            </PixelTab>
           ))}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-3 font-mono text-sm text-[#eaeaea]">
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 font-mono text-sm text-slate-100">
           {deskTab === 'tasks' && (
             <div className="space-y-3">
               <p className="text-xs text-[#7fdbca]">
@@ -145,8 +144,8 @@ export function DeskWorkspace() {
                                   step.kind === 'desk_decision' ||
                                   step.kind === 'read_email' ||
                                   step.kind === 'research') && (
-                                  <button
-                                    type="button"
+                                  <PixelBtn
+                                    variant="primary"
                                     onClick={() => {
                                       if (step.kind === 'talk_npc' || step.kind === 'visit')
                                         closeDesk()
@@ -154,7 +153,7 @@ export function DeskWorkspace() {
                                       else if (step.kind === 'research') setDeskTab('research')
                                       else doStep(step)
                                     }}
-                                    className="border-2 border-[#7fdbca] bg-[#0f3460] px-2 py-1 text-xs text-[#7fdbca]"
+                                    className="!min-w-0 px-2 py-1 text-xs"
                                   >
                                     {step.kind === 'talk_npc'
                                       ? 'Go talk'
@@ -163,7 +162,7 @@ export function DeskWorkspace() {
                                         : step.kind === 'desk_decision'
                                           ? 'Decide'
                                           : 'Open'}
-                                  </button>
+                                  </PixelBtn>
                                 )}
                             </li>
                           )
@@ -173,13 +172,14 @@ export function DeskWorkspace() {
                   )
                 })}
               {!openSteps.length && (
-                <p className="text-[#a0aec0]">No open tasks — explore or End day.</p>
+                <p className="text-[#a0aec0]">No open tasks — explore or leave via the Lobby exit.</p>
               )}
             </div>
           )}
 
           {deskTab === 'email' && (
-            <div className="space-y-3">
+            <div className="relative space-y-3">
+              <div className="ps-crt-scanlines rounded-sm opacity-40" />
               {!emails.length && (
                 <p className="text-[#a0aec0]">Inbox empty for now. Mail arrives through the day.</p>
               )}
@@ -348,7 +348,7 @@ export function DeskWorkspace() {
             </div>
           )}
         </div>
-      </div>
+      </PixelPanel>
     </div>
   )
 }

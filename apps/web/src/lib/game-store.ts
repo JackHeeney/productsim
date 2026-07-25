@@ -34,7 +34,8 @@ import {
 } from '@productsim/sim'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import type { GameStore } from './game-types'
+import type { GameStore, Step } from './game-types'
+import { dialogueSpeaker } from '@/game/office/floors'
 import {
   appendLog,
   decisionById,
@@ -104,7 +105,9 @@ export const useGameStore = create<GameStore>()(
       },
 
       submitSetup: (name) => {
-        const state = setPlayer(get().state, name)
+        const trimmed = name.trim()
+        if (!trimmed) return
+        const state = setPlayer(get().state, trimmed)
         set({ state, step: 'industry' })
       },
 
@@ -112,12 +115,15 @@ export const useGameStore = create<GameStore>()(
         const seed = get().state.seed
         const pack = getPack(id, seed)
         const state = setIndustry(get().state, id)
+        // Email first — then walk into HQ for the interview.
         set({ pack, state, step: 'email', selectedOptionId: null })
       },
 
       continueFromEmail: () => set({ step: 'arrival' }),
 
-      continueFromArrival: () => set({ step: 'interview_pl', selectedOptionId: null }),
+      continueFromArrival: () => set({ step: 'reception', selectedOptionId: null }),
+
+      continueFromReception: () => set({ step: 'interview_pl', selectedOptionId: null }),
 
       selectOption: (id) => set({ selectedOptionId: id }),
 
@@ -357,12 +363,18 @@ export const useGameStore = create<GameStore>()(
           return
         }
 
+        if (spot.id === 'door_exit') {
+          get().finishWorkDay()
+          return
+        }
+
         if (spot.id === 'npc_reception') {
+          const speaker = dialogueSpeaker(spot)
           set({
-            state: advanceClock(appendLog(state, 'Spoke to: Reception'), 10),
+            state: advanceClock(appendLog(state, `Spoke to: ${speaker}`), 10),
             activeInteraction: {
               mode: 'flavour',
-              label: spot.label,
+              label: speaker,
               sceneId: 'flavour_reception',
               body: receptionDirection(state, pack),
             },
@@ -373,12 +385,13 @@ export const useGameStore = create<GameStore>()(
         }
 
         if (spot.kind === 'npc' && pack) {
+          const speaker = dialogueSpeaker(spot)
           const linked = findAvailableTalkForSpot(pack, state, spot)
           if (linked?.step.decisionId) {
             get().openInteraction({
               decisionId: linked.step.decisionId,
               sceneId: linked.step.sceneId ?? spot.sceneId,
-              label: spot.label,
+              label: speaker,
               questStepId: linked.step.id,
               questId: linked.quest.id,
             })
@@ -386,9 +399,9 @@ export const useGameStore = create<GameStore>()(
           }
           const questNpc = Boolean(spot.npcId)
           if (questNpc) {
-            const name = spot.label.split('·')[0]?.trim() ?? 'They'
+            const name = spot.name ?? speaker.split('·')[0]?.trim() ?? 'They'
             get().openFlavour({
-              label: spot.label,
+              label: speaker,
               body: `${name} is busy right now. ${nextStepDirection(state, pack)}`,
             })
             return
@@ -396,17 +409,18 @@ export const useGameStore = create<GameStore>()(
         }
 
         if (spot.kind === 'npc' && spot.ambientLines?.length) {
+          const speaker = dialogueSpeaker(spot)
           const line =
             spot.ambientLines[Math.floor(Math.random() * spot.ambientLines.length)] ??
             spot.ambientLines[0]
           set({
             state: setClockPaused(
-              advanceClock(appendLog(state, `Spoke to: ${spot.label}`), 5),
+              advanceClock(appendLog(state, `Spoke to: ${speaker}`), 5),
               true,
             ),
             activeInteraction: {
               mode: 'flavour',
-              label: spot.label,
+              label: speaker,
               body: line,
             },
             selectedOptionId: null,
@@ -415,16 +429,66 @@ export const useGameStore = create<GameStore>()(
         }
 
         if (spot.kind === 'npc') {
-          const name = spot.label.split('·')[0]?.trim() || 'They'
+          const speaker = dialogueSpeaker(spot)
+          const name = spot.name ?? speaker.split('·')[0]?.trim() ?? 'They'
           set({
             state: setClockPaused(
-              advanceClock(appendLog(state, `Spoke to: ${spot.label}`), 5),
+              advanceClock(appendLog(state, `Spoke to: ${speaker}`), 5),
               true,
             ),
             activeInteraction: {
               mode: 'flavour',
-              label: spot.label,
+              label: speaker,
               body: `${name} looks up briefly. "Hey — good luck with the day. I am buried, but shout if you need a pointer."`,
+            },
+            selectedOptionId: null,
+          })
+          return
+        }
+
+        if (spot.kind === 'note') {
+          set({
+            state: setClockPaused(advanceClock(appendLog(state, `Read: ${spot.label}`), 2), true),
+            activeInteraction: {
+              mode: 'flavour',
+              label: spot.label,
+              sceneId: spot.sceneId,
+            },
+            selectedOptionId: null,
+          })
+          return
+        }
+
+        if (spot.id === 'coffee_machine') {
+          const brewed = Boolean(state.flags.coffee_taken)
+          if (!brewed) {
+            const withCoffee = applyEffects(state, [
+              { op: 'flag', key: 'coffee_taken', value: true },
+              { op: 'item', id: 'drink', qty: 1 },
+            ])
+            set({
+              state: setClockPaused(
+                advanceClock(
+                  appendLog(withCoffee, 'Brewed an office coffee (Inventory — use when energy dips)'),
+                  5,
+                ),
+                true,
+              ),
+              activeInteraction: {
+                mode: 'flavour',
+                label: spot.label,
+                sceneId: 'flavour_coffee',
+              },
+              selectedOptionId: null,
+            })
+            return
+          }
+          set({
+            state: setClockPaused(advanceClock(state, 5), true),
+            activeInteraction: {
+              mode: 'flavour',
+              label: spot.label,
+              sceneId: 'flavour_coffee_again',
             },
             selectedOptionId: null,
           })
@@ -620,11 +684,19 @@ export const useGameStore = create<GameStore>()(
       merge: (persisted, current) => {
         const p = sanitisePersisted(persisted)
         const state = migrateState(p.state)
+        const pack = state.industryId ? getPack(state.industryId, state.seed) : null
+        // Onboarding steps that need a pack/industry bounce home if corrupt.
+        const needsPack: Step[] = ['email', 'arrival', 'reception']
+        let step = p.step ?? current.step
+        if (needsPack.includes(step as Step) && (!state.industryId || !pack)) {
+          step = state.player?.name ? 'industry' : 'setup'
+        }
         return {
           ...current,
           ...p,
+          step,
           state,
-          pack: state.industryId ? getPack(state.industryId, state.seed) : null,
+          pack,
           deskOpen: false,
           activeToast: null,
           activeInteraction: null,

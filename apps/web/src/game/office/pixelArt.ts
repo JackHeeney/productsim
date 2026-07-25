@@ -52,13 +52,14 @@ function px(
 }
 
 export function ensureOfficeTextures(scene: Phaser.Scene, tile = 32) {
-  // Prefer loaded PNG atlases; only generate missing keys (props / outdoor).
+  // Prefer loaded PNG atlases; only generate missing keys.
   if (!scene.textures.exists('tile_wall') || !scene.textures.exists('tile_outdoor')) {
     buildTiles(scene, tile)
   }
   if (!scene.textures.exists('spr_player')) {
     buildCharacters(scene)
   }
+  // Props: skip when production PNGs already loaded via gameAssets.ts
   buildProps(scene)
 }
 
@@ -196,5 +197,79 @@ function buildProps(scene: Phaser.Scene) {
     px(reception, PALETTE.wallLight, 0, 6, 56, 22)
     px(reception, PALETTE.wood, 0, 4, 56, 8)
     px(reception, PALETTE.screen, 18, 10, 16, 10)
+  })
+
+  genTex(scene, 'prop_counter', 64, 26, (counter) => {
+    px(counter, PALETTE.woodDark, 0, 10, 64, 14)
+    px(counter, 0xd6dbe1, 0, 6, 64, 8)
+    px(counter, 0xb6bec7, 0, 6, 64, 2)
+    px(counter, PALETTE.outline, 0, 24, 64, 2)
+    px(counter, PALETTE.outline, 21, 12, 1, 12)
+    px(counter, PALETTE.outline, 42, 12, 1, 12)
+  })
+
+  genTex(scene, 'prop_coffee', 20, 26, (coffee) => {
+    px(coffee, PALETTE.outline, 2, 2, 16, 22)
+    px(coffee, 0x475569, 4, 4, 12, 18)
+    px(coffee, 0x94a3b8, 5, 5, 10, 4)
+    px(coffee, 0xfbbf24, 6, 11, 3, 3)
+    px(coffee, 0x1e293b, 10, 10, 5, 6)
+    px(coffee, 0xffffff, 8, 19, 4, 3)
+  })
+
+  genTex(scene, 'prop_fridge', 24, 36, (fridge) => {
+    px(fridge, PALETTE.outline, 2, 0, 20, 36)
+    px(fridge, 0xcbd5e1, 4, 2, 16, 32)
+    px(fridge, 0x94a3b8, 4, 12, 16, 2)
+    px(fridge, 0x64748b, 6, 5, 2, 5)
+    px(fridge, 0x64748b, 6, 16, 2, 8)
+    px(fridge, 0xfde68a, 12, 18, 6, 6)
+  })
+
+  genTex(scene, 'prop_whiteboard', 52, 24, (board) => {
+    px(board, PALETTE.outline, 0, 0, 52, 24)
+    px(board, 0xf1f5f9, 2, 2, 48, 20)
+    px(board, 0x3b82f6, 6, 6, 14, 2)
+    px(board, 0xef4444, 6, 12, 22, 2)
+    px(board, 0x10b981, 30, 8, 12, 2)
+    px(board, 0xfde68a, 40, 14, 6, 6)
+  })
+
+  genTex(scene, 'prop_screen_board', 56, 30, (screen) => {
+    px(screen, PALETTE.outline, 0, 0, 56, 26)
+    px(screen, 0x0f172a, 2, 2, 52, 22)
+    px(screen, 0x38bdf8, 6, 16, 6, 6)
+    px(screen, 0x38bdf8, 14, 12, 6, 10)
+    px(screen, 0x38bdf8, 22, 8, 6, 14)
+    px(screen, 0xfbbf24, 34, 6, 16, 2)
+    px(screen, PALETTE.elevDark, 24, 26, 8, 4)
+  })
+
+  genTex(scene, 'prop_sticky', 22, 18, (sticky) => {
+    px(sticky, 0xfde68a, 0, 2, 8, 8)
+    px(sticky, 0xfda4af, 9, 0, 8, 8)
+    px(sticky, 0xa7f3d0, 5, 9, 8, 8)
+    px(sticky, 0x93c5fd, 14, 9, 8, 8)
+    px(sticky, PALETTE.outline, 2, 5, 4, 1)
+    px(sticky, PALETTE.outline, 11, 3, 4, 1)
+    px(sticky, PALETTE.outline, 7, 12, 4, 1)
+    px(sticky, PALETTE.outline, 16, 12, 4, 1)
+  })
+
+  genTex(scene, 'prop_snack_bowl', 22, 14, (bowl) => {
+    px(bowl, PALETTE.outline, 2, 6, 18, 8)
+    px(bowl, 0x38bdf8, 3, 7, 16, 6)
+    px(bowl, 0x7dd3fc, 5, 7, 12, 2)
+    px(bowl, 0xfbbf24, 6, 4, 3, 3)
+    px(bowl, 0xf472b6, 11, 3, 3, 3)
+    px(bowl, 0xa3e635, 15, 5, 3, 3)
+  })
+
+  genTex(scene, 'prop_mug', 12, 14, (mug) => {
+    px(mug, PALETTE.outline, 1, 2, 8, 11)
+    px(mug, 0xf8fafc, 2, 3, 6, 9)
+    px(mug, 0x78716c, 3, 5, 4, 5)
+    px(mug, PALETTE.outline, 9, 5, 3, 5)
+    px(mug, 0xf8fafc, 9, 6, 2, 3)
   })
 }
