@@ -8,6 +8,7 @@ import {
   canOpenDeskRemotely,
   completeQuestStep,
   createInitialState,
+  DAY_END_MINUTES,
   deliverDueInbox,
   endDay,
   formatClockWithSeconds,
@@ -216,6 +217,44 @@ describe('sim engine', () => {
       [{ id: 'doc_a', day: 0, title: 'Doc' }],
     )
     expect(state.slackThreads.slack_a).toBeTruthy()
+  })
+
+  it('returns the same state reference when nothing changes on the clock hot path', () => {
+    let state = createInitialState(4)
+    state = { ...state, phase: 'work' as const }
+
+    // No time to add, or clock already clamped at end of day.
+    expect(advanceClock(state, 0)).toBe(state)
+    const atEnd = { ...state, clockMinutes: DAY_END_MINUTES }
+    expect(advanceClock(atEnd, 5)).toBe(atEnd)
+    const paused = setClockPaused(state, true)
+    expect(tickClock(paused, 10)).toBe(paused)
+
+    // Inbox delivery with nothing due keeps the reference stable.
+    const inputs = {
+      emails: [{ id: 'mail_late', day: 2, from: 'a', subject: 's', body: 'b' }],
+      slack: [{ id: 'slack_late', day: 0, arriveAtMinutes: 900, channel: '#x', title: 't' }],
+      research: [{ id: 'doc_late', day: 1, title: 'Doc' }],
+    }
+    expect(deliverDueInbox(state, inputs.emails, inputs.slack, inputs.research)).toBe(state)
+    expect(deliverDueInbox(state, [], [], [])).toBe(state)
+
+    // Once everything due has been delivered, repeat calls are stable too.
+    const due = deliverDueInbox(
+      state,
+      [{ id: 'mail_now', day: 0, from: 'a', subject: 's', body: 'b' }],
+      [],
+      [{ id: 'doc_now', day: 0, title: 'Doc' }],
+    )
+    expect(due).not.toBe(state)
+    expect(
+      deliverDueInbox(
+        due,
+        [{ id: 'mail_now', day: 0, from: 'a', subject: 's', body: 'b' }],
+        [],
+        [{ id: 'doc_now', day: 0, title: 'Doc' }],
+      ),
+    ).toBe(due)
   })
 
   it('rolls days and debriefs after WORK_DAYS_BEFORE_DEBRIEF', () => {

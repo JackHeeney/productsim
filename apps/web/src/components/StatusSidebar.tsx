@@ -1,5 +1,6 @@
 'use client'
 
+import { memo, useMemo } from 'react'
 import {
   DAY_END_MINUTES,
   DAY_START_MINUTES,
@@ -147,7 +148,7 @@ function InventoryGrid({
   )
 }
 
-export function StatusSidebar({
+export const StatusSidebar = memo(function StatusSidebar({
   state,
   companyName,
   pack,
@@ -162,7 +163,13 @@ export function StatusSidebar({
   const { level, into, max } = xpLevel(state.xp ?? 0)
   const nearEnd = (state.clockMinutes ?? DAY_START_MINUTES) >= DAY_END_MINUTES - 90
   const unread = unreadCount(state)
-  const nextStep = pack ? availableSteps(state, pack.quests ?? [])[0] : undefined
+  // Quest walking is the priciest computation here; only redo it when the
+  // run state object itself changes, not on every parent render.
+  const nextStep = useMemo(
+    () => (pack ? availableSteps(state, pack.quests ?? [])[0] : undefined),
+    [state, pack],
+  )
+  const direction = useMemo(() => nextStepDirection(state, pack), [state, pack])
   const remoteReady = canOpenDeskRemotely(state)
 
   return (
@@ -212,9 +219,7 @@ export function StatusSidebar({
         <div className="rounded border border-slate-700 bg-slate-950/40 p-2 text-xs">
           <p className="text-[10px] uppercase tracking-wide text-slate-500">Next task</p>
           <p className="mt-1 text-slate-200">{nextStep.label}</p>
-          <p className="mt-1 text-[10px] leading-snug text-slate-400">
-            {nextStepDirection(state, pack)}
-          </p>
+          <p className="mt-1 text-[10px] leading-snug text-slate-400">{direction}</p>
         </div>
       )}
 
@@ -235,4 +240,4 @@ export function StatusSidebar({
       </div>
     </aside>
   )
-}
+})

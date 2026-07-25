@@ -443,6 +443,7 @@ export function setClockPaused(state: RunState, paused: boolean): RunState {
 export function advanceClock(state: RunState, minutes: number): RunState {
   if (minutes <= 0) return state
   const nextClock = Math.min(DAY_END_MINUTES, state.clockMinutes + minutes)
+  if (nextClock === state.clockMinutes) return state
   const blocksAdvanced =
     Math.floor((nextClock - DAY_START_MINUTES) / 60) -
     Math.floor((state.clockMinutes - DAY_START_MINUTES) / 60)
@@ -805,12 +806,18 @@ export function completeQuestStep(
   return next
 }
 
+/**
+ * Deliver any newly due emails, Slack threads, and research docs.
+ * Returns the same state reference when nothing new is due, so callers on the
+ * clock hot path can short-circuit with a reference-equality check.
+ */
 export function deliverDueInbox(
   state: RunState,
   emails: EmailInput[],
   slack: SlackThreadInput[],
   research: ResearchDocInput[],
 ): RunState {
+  let changed = false
   const emailsNext = { ...state.emails }
   const slackNext = { ...state.slackThreads }
   const researchNext = { ...state.researchDocs }
@@ -820,6 +827,7 @@ export function deliverDueInbox(
     const arrive = mail.arriveAtMinutes ?? DAY_START_MINUTES
     if (mail.day < state.dayIndex || (mail.day === state.dayIndex && state.clockMinutes >= arrive)) {
       emailsNext[mail.id] = { id: mail.id, read: false, archived: false }
+      changed = true
     }
   }
   for (const thread of slack) {
@@ -831,6 +839,7 @@ export function deliverDueInbox(
       (thread.day === state.dayIndex && state.clockMinutes >= arrive)
     ) {
       slackNext[thread.id] = { id: thread.id, read: false }
+      changed = true
     }
   }
   for (const doc of research) {
@@ -838,8 +847,11 @@ export function deliverDueInbox(
     if (doc.unlockFlag && !state.flags[doc.unlockFlag]) continue
     if (doc.day <= state.dayIndex) {
       researchNext[doc.id] = { id: doc.id, read: false }
+      changed = true
     }
   }
+
+  if (!changed) return state
 
   return {
     ...state,

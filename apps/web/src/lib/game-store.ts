@@ -135,13 +135,36 @@ type GameStore = {
   syncPause: () => void
 }
 
-const SAVE_KEYS = [
+export const SAVE_KEY = 'productsim.save.v6'
+
+const LEGACY_SAVE_KEYS = [
   'productsim.save.v1',
   'productsim.save.v2',
   'productsim.save.v3',
   'productsim.save.v4',
   'productsim.save.v5',
 ]
+
+/**
+ * One-time adoption of a v5 save into the v6 slot. v6 stops persisting the
+ * content pack (it is rebuilt deterministically from industryId + seed), so
+ * the copied payload simply drops the pack field.
+ */
+export function adoptLegacySave() {
+  if (typeof window === 'undefined') return
+  try {
+    if (window.localStorage.getItem(SAVE_KEY)) return
+    const legacy = window.localStorage.getItem('productsim.save.v5')
+    if (!legacy) return
+    const parsed = JSON.parse(legacy) as { state?: Record<string, unknown> }
+    if (parsed?.state && typeof parsed.state === 'object') {
+      delete parsed.state.pack
+      window.localStorage.setItem(SAVE_KEY, JSON.stringify(parsed))
+    }
+  } catch {
+    // Unreadable legacy save — the player starts fresh instead of crashing.
+  }
+}
 
 function migrateInventory(raw: RunState): (NonNullable<RunState['inventorySlots']>[number])[] {
   if (Array.isArray(raw.inventorySlots) && raw.inventorySlots.length === 12) {
@@ -197,7 +220,7 @@ function migrateState(raw: RunState | null | undefined): RunState {
 
 function clearBrowserSaves() {
   if (typeof window === 'undefined') return
-  for (const key of SAVE_KEYS) {
+  for (const key of LEGACY_SAVE_KEYS) {
     window.localStorage.removeItem(key)
   }
 }
@@ -358,6 +381,8 @@ export function receptionDirection(state: RunState, pack: ContentPack | null): s
   return `Sam nods. "${nextStepDirection(state, pack)}"`
 }
 
+
+adoptLegacySave()
 
 export const useGameStore = create<GameStore>()(
   persist(
@@ -823,6 +848,9 @@ export const useGameStore = create<GameStore>()(
         if (step !== 'work' || deskOpen || activeInteraction) return
         let next = tickClock(state, realSeconds)
         next = withInbox(next, pack)
+        // Skip the store write (and persist) entirely when nothing moved,
+        // e.g. while paused or once the clock is clamped at end of day.
+        if (next === state) return
         if (isDayComplete(next) && !isDayComplete(state)) {
           set({ state: next })
           get().finishWorkDay()
@@ -939,21 +967,24 @@ export const useGameStore = create<GameStore>()(
       },
     }),
     {
-      name: 'productsim.save.v5',
+      name: SAVE_KEY,
+      // The content pack is deliberately not persisted: it is large and fully
+      // deterministic, so it is rebuilt from industryId + seed on rehydrate.
       partialize: (s) => ({
         step: s.step,
         state: s.state,
-        pack: s.pack,
         completedInteractions: s.completedInteractions,
         floorName: s.floorName,
         deskTab: s.deskTab,
       }),
       merge: (persisted, current) => {
         const p = persisted as Partial<GameStore> | undefined
+        const state = migrateState(p?.state)
         return {
           ...current,
           ...p,
-          state: migrateState(p?.state),
+          state,
+          pack: state.industryId ? getPack(state.industryId, state.seed) : null,
           deskOpen: false,
           activeToast: null,
           activeInteraction: null,

@@ -6,7 +6,7 @@ import {
   GAME_MINUTES_PER_REAL_SECOND,
   type RunState,
 } from '@productsim/sim'
-import { useGameStore } from './game-store'
+import { adoptLegacySave, SAVE_KEY, useGameStore } from './game-store'
 
 function interviewScore(option: { interviewDelta?: Record<string, number> }): number {
   return Object.values(option.interviewDelta ?? {}).reduce((sum, v) => sum + v, 0)
@@ -140,26 +140,28 @@ describe('workday clock', () => {
   })
 })
 
-describe('save rehydration', () => {
-  it('migrates a persisted v5 save into a playable state', async () => {
-    const seed = 7
-    const savedState = {
-      seed,
-      phase: 'work',
-      player: { name: 'Saved Player', avatarId: 'avatar_01' },
-      industryId: 'IND-B2B',
-      dayIndex: 1,
-      clockMinutes: 600,
-      xp: 25,
-      inventoryEvidence: ['ev_ticket_theme'],
-    } as unknown as RunState
+function savedRunState(seed: number): RunState {
+  return {
+    seed,
+    phase: 'work',
+    player: { name: 'Saved Player', avatarId: 'avatar_01' },
+    industryId: 'IND-B2B',
+    dayIndex: 1,
+    clockMinutes: 600,
+    xp: 25,
+    inventoryEvidence: ['ev_ticket_theme'],
+  } as unknown as RunState
+}
 
+describe('save rehydration', () => {
+  it('adopts a legacy v5 save (dropping the persisted pack) and rehydrates it', async () => {
+    const seed = 7
     window.localStorage.setItem(
       'productsim.save.v5',
       JSON.stringify({
         state: {
           step: 'work',
-          state: savedState,
+          state: savedRunState(seed),
           pack: getPack('IND-B2B', seed),
           completedInteractions: [],
           floorName: 'Floor 2 — Product',
@@ -168,6 +170,15 @@ describe('save rehydration', () => {
         version: 0,
       }),
     )
+
+    // Simulate the real upgrade: a v5 save exists but no v6 slot yet
+    // (resetSave in beforeEach persisted a fresh v6 entry).
+    window.localStorage.removeItem(SAVE_KEY)
+    adoptLegacySave()
+
+    const adopted = window.localStorage.getItem(SAVE_KEY)
+    expect(adopted).toBeTruthy()
+    expect(JSON.parse(adopted!).state.pack).toBeUndefined()
 
     await useGameStore.persist.rehydrate()
     const store = useGameStore.getState()
@@ -185,5 +196,42 @@ describe('save rehydration', () => {
     expect(store.state.skills.discovery).toBeGreaterThan(0)
     expect(store.deskOpen).toBe(false)
     expect(store.activeInteraction).toBeNull()
+
+    // The pack is rebuilt deterministically from industryId + seed.
+    expect(store.pack?.companyName).toBe('Harborline')
+    expect(store.pack?.industryId).toBe('IND-B2B')
+  })
+
+  it('rehydrates a v6 save and rebuilds the pack from industryId + seed', async () => {
+    const seed = 11
+    window.localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        state: {
+          step: 'work',
+          state: savedRunState(seed),
+          completedInteractions: [],
+          floorName: 'Floor 2 — Product',
+          deskTab: 'tasks',
+        },
+        version: 0,
+      }),
+    )
+
+    await useGameStore.persist.rehydrate()
+    const store = useGameStore.getState()
+
+    expect(store.step).toBe('work')
+    expect(store.pack?.companyName).toBe('Harborline')
+    expect(store.pack?.decisions.length).toBeGreaterThan(0)
+  })
+
+  it('does not write the content pack into localStorage', () => {
+    reachWorkday()
+    const raw = window.localStorage.getItem(SAVE_KEY)
+    expect(raw).toBeTruthy()
+    const persisted = JSON.parse(raw!)
+    expect(persisted.state.pack).toBeUndefined()
+    expect(persisted.state.state.player.name).toBe('Test Player')
   })
 })

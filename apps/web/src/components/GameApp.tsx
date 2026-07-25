@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   buildDebrief,
   eodSummary,
@@ -88,6 +88,10 @@ export function GameApp() {
   const useInventory = useGameStore((s) => s.useInventory)
   const tick = useGameStore((s) => s.tick)
   const [nearby, setNearby] = useState<Interactable | null>(null)
+
+  // Stable reference so the memoised sidebar is not re-rendered by hot
+  // parent updates (clock ticks, proximity prompts).
+  const openDeskRemote = useCallback(() => openDesk('tasks', { remote: true }), [openDesk])
 
   const handleOfficeInteract = (item: Interactable) => {
     interactSpot(item)
@@ -394,7 +398,7 @@ export function GameApp() {
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => openDesk('tasks', { remote: true })}
+              onClick={openDeskRemote}
               className="rounded border border-teal-500/40 bg-teal-500/10 px-2 py-1 text-xs text-teal-100"
             >
               Desk
@@ -463,7 +467,7 @@ export function GameApp() {
             state={state}
             companyName={pack.companyName}
             pack={pack}
-            onOpenDesk={() => openDesk('tasks', { remote: true })}
+            onOpenDesk={openDeskRemote}
             onUseInventory={useInventory}
           />
         </div>
