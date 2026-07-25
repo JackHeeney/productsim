@@ -1,0 +1,14 @@
+{
+  "name": "productsim",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @productsim/web",
+    "build": "npm run build -w @productsim/web",
+    "test": "npm run test --workspaces --if-present",
+    "content:validate": "npm run validate -w @productsim/content"
+  }
+}

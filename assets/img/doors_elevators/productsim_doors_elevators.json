@@ -1,0 +1,33 @@
+{
+  "image": "productsim_doors_elevators.png",
+  "format": "RGBA8888",
+  "tileSize": 16,
+  "gutter": 2,
+  "orientation": "wall_elevation",
+  "frames": {
+    "wood_door": {
+      "x": 2,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "glass_door": {
+      "x": 20,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "elevator_closed": {
+      "x": 38,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "elevator_open": {
+      "x": 56,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

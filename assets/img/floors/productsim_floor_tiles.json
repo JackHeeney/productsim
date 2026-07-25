@@ -1,0 +1,38 @@
+{
+  "image": "productsim_floor_tiles.png",
+  "format": "RGBA8888",
+  "tileSize": 16,
+  "gutter": 2,
+  "frames": {
+    "grey_carpet": {
+      "x": 2,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "blue_carpet": {
+      "x": 20,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "wood": {
+      "x": 38,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "marble_lobby": {
+      "x": 56,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "concrete": {
+      "x": 74,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

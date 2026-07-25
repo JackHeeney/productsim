@@ -1,0 +1,32 @@
+{
+  "image": "productsim_window_tiles.png",
+  "format": "RGBA8888",
+  "tileSize": 16,
+  "gutter": 2,
+  "orientation": "wall_elevation",
+  "states": [
+    "clear",
+    "blinds_open",
+    "blinds_closed"
+  ],
+  "frames": {
+    "clear_glass_window": {
+      "x": 2,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "open_blinds_window": {
+      "x": 20,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "closed_blinds_window": {
+      "x": 38,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

@@ -1,0 +1,1329 @@
+{
+  "format": "RGBA8888",
+  "characters": {
+    "player_01": {
+      "image": "char_player_01_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": [
+        "portrait_player_neutral.png",
+        "portrait_player_pleased.png",
+        "portrait_player_concerned.png",
+        "portrait_player_firm.png",
+        "portrait_player_tired.png"
+      ]
+    },
+    "amira": {
+      "image": "char_amira_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": [
+        "portrait_product_lead_neutral.png",
+        "portrait_product_lead_pleased.png",
+        "portrait_product_lead_concerned.png",
+        "portrait_product_lead_firm.png",
+        "portrait_product_lead_tired.png"
+      ]
+    },
+    "dylan": {
+      "image": "char_dylan_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": [
+        "portrait_cpo_neutral.png",
+        "portrait_cpo_pleased.png",
+        "portrait_cpo_concerned.png",
+        "portrait_cpo_firm.png",
+        "portrait_cpo_tired.png"
+      ]
+    },
+    "priya": {
+      "image": "char_priya_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": [
+        "portrait_engineer_neutral.png",
+        "portrait_engineer_pleased.png",
+        "portrait_engineer_concerned.png",
+        "portrait_engineer_firm.png",
+        "portrait_engineer_tired.png"
+      ]
+    },
+    "leo": {
+      "image": "char_leo_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": [
+        "portrait_design_neutral.png",
+        "portrait_design_pleased.png",
+        "portrait_design_concerned.png",
+        "portrait_design_firm.png",
+        "portrait_design_tired.png"
+      ]
+    },
+    "jordan": {
+      "image": "char_jordan_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": [
+        "portrait_sales_neutral.png",
+        "portrait_sales_pleased.png",
+        "portrait_sales_concerned.png",
+        "portrait_sales_firm.png",
+        "portrait_sales_tired.png"
+      ]
+    },
+    "hafsa": {
+      "image": "char_hafsa_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": [
+        "portrait_support_neutral.png",
+        "portrait_support_pleased.png",
+        "portrait_support_concerned.png",
+        "portrait_support_firm.png",
+        "portrait_support_tired.png"
+      ]
+    },
+    "player_02": {
+      "image": "char_player_02_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": []
+    },
+    "player_03": {
+      "image": "char_player_03_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": []
+    },
+    "player_04": {
+      "image": "char_player_04_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": []
+    },
+    "player_05": {
+      "image": "char_player_05_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": []
+    },
+    "player_06": {
+      "image": "char_player_06_32.png",
+      "frameSize": 32,
+      "gutter": 2,
+      "frames": {
+        "idle_1": {
+          "x": 2,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "idle_2": {
+          "x": 36,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_1": {
+          "x": 70,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_down_2": {
+          "x": 104,
+          "y": 2,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_1": {
+          "x": 2,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_left_2": {
+          "x": 36,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_1": {
+          "x": 70,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_right_2": {
+          "x": 104,
+          "y": 36,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_1": {
+          "x": 2,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "walk_up_2": {
+          "x": 36,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_1": {
+          "x": 70,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "talk_2": {
+          "x": 104,
+          "y": 70,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_1": {
+          "x": 2,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "work_sit_2": {
+          "x": 36,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_1": {
+          "x": 70,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        },
+        "celebrate_2": {
+          "x": 104,
+          "y": 104,
+          "w": 32,
+          "h": 32
+        }
+      },
+      "portraits": []
+    }
+  },
+  "animations": {
+    "idle": [
+      "idle_1",
+      "idle_2"
+    ],
+    "walk_down": [
+      "walk_down_1",
+      "walk_down_2"
+    ],
+    "walk_left": [
+      "walk_left_1",
+      "walk_left_2"
+    ],
+    "walk_right": [
+      "walk_right_1",
+      "walk_right_2"
+    ],
+    "walk_up": [
+      "walk_up_1",
+      "walk_up_2"
+    ],
+    "talk": [
+      "talk_1",
+      "talk_2"
+    ],
+    "work_sit": [
+      "work_sit_1",
+      "work_sit_2"
+    ],
+    "celebrate": [
+      "celebrate_1",
+      "celebrate_2"
+    ]
+  }
+}

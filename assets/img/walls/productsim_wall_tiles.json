@@ -1,0 +1,34 @@
+{
+  "image": "productsim_wall_tiles.png",
+  "format": "RGBA8888",
+  "tileSize": 16,
+  "gutter": 2,
+  "orientation": "wall_elevation",
+  "tileability": "horizontal",
+  "frames": {
+    "cool_grey_wall": {
+      "x": 2,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "wood_panel_wall": {
+      "x": 20,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "teal_accent_wall": {
+      "x": 38,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    },
+    "slate_baseboard_wall": {
+      "x": 56,
+      "y": 2,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #e7eef2;
+  --foreground: #0f172a;
+  --panel: #f7fafc;
+  --accent: #115e59;
+}
+
+body {
+  color: var(--foreground);
+  background:
+    radial-gradient(circle at top left, #d7ebe7 0%, transparent 40%),
+    radial-gradient(circle at bottom right, #d9e2f1 0%, transparent 35%),
+    var(--background);
+  font-family: var(--font-body), 'Source Sans 3', 'Segoe UI', sans-serif;
+  min-height: 100vh;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display), 'IBM Plex Sans', 'Segoe UI', sans-serif;
+}
+
+@keyframes emailIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
