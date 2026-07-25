@@ -11,15 +11,24 @@ import {
   SAVE_KEY,
   useGameStore,
 } from '@/lib/game-store'
+import dynamic from 'next/dynamic'
 import { formatClockWithSeconds } from '@productsim/sim'
 import { OfficeWorld } from '@/components/OfficeWorld'
 import { InGameDialogue } from '@/components/InGameDialogue'
 import { StatusSidebar } from '@/components/StatusSidebar'
-import { OpeningEmail } from '@/components/OpeningEmail'
-import { OpeningArrival } from '@/components/OpeningArrival'
 import { DeskWorkspace } from '@/components/DeskWorkspace'
 import { RewardToasts } from '@/components/RewardToasts'
 import type { Interactable } from '@/game/office/floors'
+
+// One-shot onboarding cinematics: loaded on demand so they stay out of the
+// main bundle. In-gameplay overlays (desk, dialogue) stay static to avoid a
+// chunk-load hitch mid-play.
+const OpeningEmail = dynamic(() =>
+  import('@/components/OpeningEmail').then((m) => m.OpeningEmail),
+)
+const OpeningArrival = dynamic(() =>
+  import('@/components/OpeningArrival').then((m) => m.OpeningArrival),
+)
 
 function Shell({
   title,

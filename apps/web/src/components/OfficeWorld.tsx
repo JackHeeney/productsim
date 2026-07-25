@@ -23,25 +23,35 @@ function waitForSize(el: HTMLElement, timeoutMs = 4000): Promise<{ w: number; h:
       resolve(first)
       return
     }
-    const started = Date.now()
-    const ro = new ResizeObserver(() => {
+
+    let settled = false
+    let ro: ResizeObserver | null = null
+    let timer = 0
+
+    const settle = (size: { w: number; h: number }) => {
+      if (settled) return
+      settled = true
+      ro?.disconnect()
+      window.clearTimeout(timer)
+      resolve(size)
+    }
+
+    const attempt = () => {
       const next = measure()
-      if (next.w > 32 && next.h > 32) {
-        ro.disconnect()
-        resolve(next)
-      } else if (Date.now() - started > timeoutMs) {
-        ro.disconnect()
-        resolve({ w: Math.max(next.w, 640), h: Math.max(next.h, 360) })
-      }
-    })
+      if (next.w > 32 && next.h > 32) settle(next)
+    }
+
+    ro = new ResizeObserver(attempt)
     ro.observe(el)
-    requestAnimationFrame(() => {
+    requestAnimationFrame(attempt)
+
+    // Hard timeout: if the host never reports a usable size (no resize
+    // events fire), fall back to a sane default instead of hanging and
+    // leaking the observer.
+    timer = window.setTimeout(() => {
       const next = measure()
-      if (next.w > 32 && next.h > 32) {
-        ro.disconnect()
-        resolve(next)
-      }
-    })
+      settle({ w: Math.max(next.w, 640), h: Math.max(next.h, 360) })
+    }, timeoutMs)
   })
 }
 
@@ -56,6 +66,8 @@ export function OfficeWorld({
   const gameRef = useRef<Game | null>(null)
   const bridgeRef = useRef({ onPrompt, onFloorChange, onInteract })
   bridgeRef.current = { onPrompt, onFloorChange, onInteract }
+  const pausedRef = useRef(paused)
+  pausedRef.current = paused
 
   useEffect(() => {
     let cancelled = false
@@ -80,6 +92,10 @@ export function OfficeWorld({
         size,
       )
       gameRef.current = game
+
+      // Apply any pause requested while Phaser was still booting (e.g. the
+      // player opened the desk or a dialogue during the async init).
+      if (pausedRef.current) game.scene.pause('OfficeScene')
 
       ro = new ResizeObserver((entries) => {
         const entry = entries[0]
